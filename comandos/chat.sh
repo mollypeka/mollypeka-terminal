@@ -18,7 +18,7 @@ principal() {
       /limpar|/clear|/limpiar) hist='[]'; ok "Conversa limpa."; continue ;;
     esac
     hist=$(jq --arg t "$msg" '. + [{role:"user", content:$t}]' <<<"$hist")
-    printf "%s🐱 %s%s\r" "$CINZA" "$(_tr "pensando...")" "$R"
+    printf "%s♥ %s%s\r" "$CINZA" "$(_tr "pensando...")" "$R"
     if resp="$(claude_chamar "$hist")"; then
       printf "\033[K%s%sClaude ❯%s %s\n\n" "$ROSA2" "$N" "$R" "$resp"
       hist=$(jq --arg t "$resp" '. + [{role:"assistant", content:$t}]' <<<"$hist")

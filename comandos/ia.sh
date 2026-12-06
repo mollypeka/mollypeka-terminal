@@ -13,7 +13,7 @@ principal() {
   [[ -z "$pergunta" ]] && pergunta="Explique esta saída do terminal e, se for erro, diga como corrigir."
   [[ -n "$entrada" ]] && pergunta="$pergunta"$'\n\nSaída do terminal:\n```\n'"$entrada"$'\n```'
 
-  printf "%s🐱 %s%s\r" "$CINZA" "$(_tr "pensando...")" "$R"
+  printf "%s♥ %s%s\r" "$CINZA" "$(_tr "pensando...")" "$R"
   local resp
   resp="$(claude_pergunta "$pergunta")" || return 1
   printf "\033[K"

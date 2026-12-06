@@ -1,5 +1,9 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.4
+- A Molly substitui os gatinhos: tela de abertura, cabeçalho e ícone
+- Prompt e indicadores com coração vermelho (♥) no lugar do gato
+
 ## 0.5.3
 - A Molly pesquisa na web pelo Claude quando a pergunta é sobre o mundo de agora (notícias, clima, preços, resultados) e diz a fonte
 

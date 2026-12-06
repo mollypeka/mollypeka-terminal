@@ -26,8 +26,17 @@ confirma() {
   [[ $r =~ ^[sSyY] ]]
 }
 
-gato() {
-  printf "%s   /\\_/\\  %s\n" "$ROSA" "$R"
-  printf "%s  ( %s•.•%s )  %s%sMollyPeka Terminal%s %s%s%s\n" "$ROSA" "$BRANCO" "$ROSA" "$R" "$N" "$R" "$CINZA" "${MPT_VERSAO:-}" "$R"
-  printf "%s   > %s♥%s <   %s%s %smpt %s%s\n\n" "$ROSA" "$ROSA2" "$ROSA" "$CINZA" "$(_tr "digite")" "$ROSA" "$(c ajuda 2>/dev/null || echo ajuda)" "$R"
+gato() {  # cabeçalho pequeno com a Molly
+  local arte
+  arte="$(source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/molly_arte.sh" 2>/dev/null; printf '%s' "$MOLLY_ICONE")"
+  local i=0 l
+  while IFS= read -r l; do
+    case $i in
+      1) printf '%s   %sMollyPeka Terminal%s %s%s%s\n' "$l" "$N" "$R" "$CINZA" "${MPT_VERSAO:-}" "$R" ;;
+      2) printf '%s   %s%s %smpt %s%s\n' "$l" "$CINZA" "$(_tr "digite")" "$ROSA" "$(c ajuda 2>/dev/null || echo ajuda)" "$R" ;;
+      *) printf '%s\n' "$l" ;;
+    esac
+    i=$((i+1))
+  done <<<"$arte"
+  echo
 }

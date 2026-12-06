@@ -88,7 +88,7 @@ _cuidar_notificar() {
   local texto="$1" icone="$MPT_RAIZ/arte/molly.png"
   _cuidar_tem_alerta && icone="$MPT_RAIZ/arte/molly-triste.png"
   tem termux-notification || return 0
-  termux-notification --id mpt-molly-cuidar --title "Molly 🐱" --content "$texto" --image-path "$icone" >/dev/null 2>&1 || \
+  termux-notification --id mpt-molly-cuidar --title "Molly ♥" --content "$texto" --image-path "$icone" >/dev/null 2>&1 || \
   termux-notification --id mpt-molly-cuidar --title "Molly" --content "$texto" >/dev/null 2>&1
 }
 

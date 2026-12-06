@@ -158,6 +158,11 @@ def main():
         for n, p in rostos.items():
             f.write(f"MOLLY_ARTE[{n}]=$'" + "\\n".join(para_ansi(p)) + "'\n")
 
+        # versões pequenas: tela de abertura (MOLLY_MINI) e ícone do cabeçalho (MOLLY_ICONE)
+        for var, larg in (("MOLLY_MINI", 18), ("MOLLY_ICONE", 14)):
+            p = para_pixels(folha.crop(CAIXAS["normal"]), larg)
+            f.write(f"{var}=$'" + "\\n".join(para_ansi(p)) + "'\n")
+
     for nome, caixa in PNGS.items():
         rec = folha.crop(caixa)
         fundo = Image.new("RGBA", rec.size, (13, 13, 13, 255))

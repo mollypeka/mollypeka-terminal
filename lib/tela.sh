@@ -31,14 +31,9 @@ _base() {
   printf "%s╰%s╯%s\n" "$ROSA" "$(printf '─%.0s' $(seq 1 $(( $1 - 2 ))))" "$R"
 }
 
-_gato_grande() {  # 5 linhas de pixel art
-  local p="$ROSA" b="$BRANCO"
-  printf '%s\n' \
-    "${p} ▄▀▀▄     ▄▀▀▄ ${R}" \
-    "${p} █  ▀▀▀▀▀▀▀  █ ${R}" \
-    "${p}█   ${b}●${p}     ${b}●${p}   █${R}" \
-    "${p}█      ${ROSA2}▼${p}      █${R}" \
-    "${p} ▀▄▄▄▄▄▄▄▄▄▄▄▀ ${R}"
+_molly_mini() {  # a Molly pequena (10 linhas) para a tela de abertura
+  source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/molly_arte.sh" 2>/dev/null
+  printf '%s\n' "$MOLLY_MINI"
 }
 
 _dica() {
@@ -96,7 +91,7 @@ tela_mostrar() {
 
   echo
   _topo "$w" "MollyPeka Terminal v$MPT_VERSAO"
-  local l; while IFS= read -r l; do _centro "$w" "$l"; done < <(_gato_grande)
+  local l; while IFS= read -r l; do _centro "$w" "$l"; done < <(_molly_mini)
   _centro "$w" ""
   _centro "$w" "${N}${ola}${R}"
   _centro "$w" "$ia ${CINZA}·${R} ${CINZA}${pasta:0:$((w-30))}${R}"
