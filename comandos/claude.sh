@@ -10,8 +10,30 @@
 
 source "$MPT_RAIZ/lib/claude.sh"
 
+claude_instalar_desktop() {
+  # forma oficial: https://code.claude.com/docs/en/setup
+  if [[ "$MPT_SO" == windows ]]; then
+    info "Baixando o Claude Code oficial (PowerShell)..."
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex" || return 1
+  else
+    precisa curl || return 1
+    info "Baixando o Claude Code oficial..."
+    curl -fsSL https://claude.ai/install.sh | bash || return 1
+  fi
+}
+
 claude_instalar() {
   titulo "Instalando o Claude Code"
+  if [[ "$MPT_SO" != android ]]; then
+    claude_instalar_desktop || { erro "Falha ao instalar o Claude Code."; return 1; }
+    if claude_instalado || [[ "$MPT_SO" == windows ]]; then
+      ok "Claude Code instalado!"
+      [[ "$MPT_SO" == windows ]] && info "Abra um terminal novo para o comando claude aparecer."
+      info "$(t "Agora rode %smpt claude%s e entre com a SUA conta Claude (Pro ou Max)." "${ROSA}" "${R}")"
+      return 0
+    fi
+    erro "Instalou, mas não achei o executável. Me mande o print desta tela."; return 1
+  fi
   info "Isso baixa um Ubuntu leve (~150 MB) uma única vez. Use Wi-Fi."
   precisa proot-distro || return 1
   if [[ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/$DISTRO" ]]; then
@@ -35,7 +57,7 @@ principal() {
   case "${1:-}" in
     instalar|install)   claude_instalar; return ;;
     atualizar|update|actualizar)  claude_instalado || { claude_instalar; return; }; claude_dentro "claude update"; return ;;
-    sair-conta|logout|cerrar-sesion) claude_dentro "claude /logout || rm -rf /root/.claude/.credentials.json"; ok "Conta desconectada."; return ;;
+    sair-conta|logout|cerrar-sesion) claude_dentro "claude /logout || rm -f \"\$HOME/.claude/.credentials.json\""; ok "Conta desconectada."; return ;;
   esac
 
   if ! claude_instalado; then

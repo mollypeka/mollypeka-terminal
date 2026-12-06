@@ -37,7 +37,34 @@ molly_balao() {  # texto em balão rosa
 # ---------- voz ----------
 molly_voz_ligada() {
   [[ "$(cfg_get molly_voz 2>/dev/null)" != "nao" ]] || return 1
-  tem termux-tts-speak || { [[ "$(cfg_get molly_motor 2>/dev/null)" == neural ]] && tem edge-tts; }
+  [[ "$(cfg_get molly_motor 2>/dev/null)" == neural ]] && tem edge-tts && return 0
+  [[ -n "$(_molly_voz_sistema)" ]]
+}
+
+# voz do próprio sistema: Android (Termux:API), Mac (say), Linux (spd-say/espeak), Windows (voz do Windows)
+_molly_voz_sistema() {
+  if tem termux-tts-speak; then echo termux
+  elif [[ "$MPT_SO" == mac ]] && tem say; then echo say
+  elif [[ "$MPT_SO" == windows || "$MPT_SO" == wsl ]] && tem powershell.exe; then echo windows
+  elif tem spd-say; then echo spd-say
+  elif tem espeak-ng; then echo espeak-ng
+  elif tem espeak; then echo espeak
+  fi
+}
+
+_molly_falar_sistema() {  # fala e espera terminar
+  local texto="$1"
+  case "$(_molly_voz_sistema)" in
+    termux)    local args=(-l "$(_molly_lang_voz)" -r 1.0 -p 1.15)
+               local m; m="$(cfg_get molly_motor_android 2>/dev/null)"; [[ -n "$m" ]] && args+=(-e "$m")
+               termux-tts-speak "${args[@]}" "$texto" ;;
+    say)       say "$texto" ;;
+    windows)   local t; t="$(printf '%s' "$texto" | sed "s/'/''/g")"
+               powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Speech; \$s=New-Object System.Speech.Synthesis.SpeechSynthesizer; try { \$s.SelectVoiceByHints('Female') } catch {}; \$s.Speak('$t')" ;;
+    spd-say)   spd-say -w -l "${MPT_IDIOMA:-pt}" "$texto" ;;
+    espeak-ng) espeak-ng -v "${MPT_IDIOMA:-pt}" "$texto" ;;
+    espeak)    espeak -v "${MPT_IDIOMA:-pt}" "$texto" ;;
+  esac
 }
 
 _molly_lang_voz() {
@@ -71,13 +98,10 @@ _molly_voz_iniciar() {
           | mpv --no-video --really-quiet --cache=no - 2>/dev/null && exit 0
       elif timeout 20 edge-tts --voice "$voz" --rate=+6% --pitch=+12Hz --text "$texto" --write-media "$arq" >/dev/null 2>&1 && _molly_tocar "$arq"; then exit 0
       fi
-      tem termux-tts-speak && termux-tts-speak -l "$(_molly_lang_voz)" "$texto" ) >/dev/null 2>&1 &
+      _molly_falar_sistema "$texto" ) >/dev/null 2>&1 &
     echo $!; return
   fi
-  local motor_android; motor_android="$(cfg_get molly_motor_android 2>/dev/null)"
-  local args=(-l "$(_molly_lang_voz)" -r 1.0 -p 1.15)
-  [[ -n "$motor_android" ]] && args+=(-e "$motor_android")
-  termux-tts-speak "${args[@]}" "$texto" >/dev/null 2>&1 &
+  _molly_falar_sistema "$texto" >/dev/null 2>&1 &
   echo $!
 }
 
@@ -140,7 +164,7 @@ molly_contexto() {
   printf 'Espaço livre: %s\n' "$(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"
   if tem termux-battery-status; then
     local cache="$MOLLY_DIR/bateria.json"
-    if [[ ! -s "$cache" || $(( $(date +%s) - $(stat -c %Y "$cache" 2>/dev/null || echo 0) )) -gt 120 ]]; then
+    if [[ ! -s "$cache" || $(( $(date +%s) - $(mpt_mtime "$cache") )) -gt 120 ]]; then
       timeout 5 termux-battery-status > "$cache" 2>/dev/null
     fi
     b="$(cat "$cache" 2>/dev/null)"
@@ -159,19 +183,20 @@ molly_instrucoes() {
   case "$MPT_IDIOMA" in en) idioma="inglês" ;; es) idioma="espanhol" ;; *) idioma="português do Brasil" ;; esac
   liberdade="$(molly_liberdade)"
   cat <<EOF
-Você é a Molly, uma menina em pixel art de cabelo preto comprido e olhos vermelhos, assistente pessoal de $nome, morando no MollyPeka Terminal (Termux no Android, celular Samsung).
+Você é a Molly, uma menina em pixel art de cabelo preto comprido e olhos vermelhos, assistente pessoal de $nome, morando no MollyPeka Terminal ($(mpt_nome_so)).
 Personalidade: tímida por fora mas muito esperta, carinhosa, direta e prática. Frases curtas, boas para falar em voz alta, sem markdown e sem emojis.
-Fale sempre em $idioma. Você NÃO executa nada sozinha: você propõe comandos e o MollyPeka roda no Termux do celular (não no Ubuntu).
+Fale sempre em $idioma. Você NÃO executa nada sozinha: você propõe comandos e o MollyPeka roda no sistema da pessoa ($(mpt_nome_so))$( [[ "$MPT_SO" == android ]] && echo ', no Termux do celular (não no Ubuntu)').
 
 Responda APENAS com um objeto JSON, sem texto antes ou depois:
 {"fala": "resposta curta (até 3 frases)", "expressao": "normal|feliz|triste|pensando", "comandos": ["comando bash para o Termux"], "explicacao": "o que os comandos fazem, em uma frase", "lembrar": ["fato novo e duradouro"]}
 
 Comandos:
-- Proponha comandos sempre que o pedido for agir no celular. Se for só conversa ou pergunta, use [].
-- Use pkg (nunca sudo, nunca apt com sudo), mpt (o próprio terminal) e o Termux:API. Comandos curtos e que funcionam de primeira.
+- Proponha comandos sempre que o pedido for agir no aparelho. Se for só conversa ou pergunta, use [].
+- Use os comandos certos para $(mpt_nome_so): $(case "$MPT_SO" in android) echo 'pkg (nunca sudo), mpt e o Termux:API';; mac) echo 'mpt (para instalar: mpt instalar <pacote>), brew e comandos do macOS (open, say, pmset, osascript)';; windows) echo 'comandos do Git Bash e, quando precisar, powershell.exe -Command; mpt';; *) echo 'mpt (para instalar algo: mpt instalar <pacote>; nunca sudo direto) e comandos do Linux (xdg-open, notify-send)';; esac). Comandos curtos e que funcionam de primeira.
 - Nunca apague arquivos do usuário sem ele pedir explicitamente.
 - Nível de liberdade atual: $liberdade de 3. (1 = tudo pede confirmação; 2 = comandos seguros rodam sozinhos; 3 = só os sensíveis pedem.) Mensagens, ligações, contatos, câmera e localização SEMPRE pedem confirmação.
 
+$( [[ "$MPT_SO" == android ]] && cat <<'FERR'
 Caixa de ferramentas do celular (Termux:API):
 - bateria: termux-battery-status | lanterna: termux-torch on/off | vibrar: termux-vibrate -d 300
 - volume: termux-volume (lista) ; termux-volume music 10 | brilho: termux-brightness 0-255 (ou auto)
@@ -185,6 +210,8 @@ Caixa de ferramentas do celular (Termux:API):
 - papel de parede: termux-wallpaper -f imagem.jpg | baixar: termux-download URL
 - arquivos do celular: ~/storage/shared (Download em ~/storage/downloads, fotos em ~/storage/dcim)
 - Sem root não dá para: mudar configurações do sistema, controlar outros apps por dentro, desligar o celular. Diga isso com carinho e ofereça uma alternativa.
+FERR
+)
 
 Pesquisa:
 - Para perguntas sobre o mundo de agora (notícias, preços, clima, resultados, lançamentos, quem ocupa um cargo), pesquise na web antes de responder, diga o resultado curto e cite a fonte em poucas palavras. Não invente.
@@ -223,9 +250,9 @@ molly_sessao_iniciar() {
   [[ "$(cfg_get molly_sessao 2>/dev/null)" == nao ]] && return 1
   [[ "$(molly_cerebro)" == compat ]] && return 1
   molly_instrucoes > "$MOLLY_DIR/instrucoes.txt"
-  local rel="${MOLLY_DIR#"$HOME"}"
+  local arq; arq="$(claude_caminho "$MOLLY_DIR/instrucoes.txt")"
   coproc MOLLY_CO {
-    claude_dentro "claude -p --input-format stream-json --output-format stream-json --verbose --model $(molly_modelo) --allowedTools WebSearch,WebFetch --append-system-prompt \"\$(cat /root$rel/instrucoes.txt)\"" 2>>"$MOLLY_DIR/erro.log"
+    claude_dentro "claude -p --input-format stream-json --output-format stream-json --verbose --model $(molly_modelo) --allowedTools WebSearch,WebFetch --append-system-prompt \"\$(cat '$arq')\"" 2>>"$MOLLY_DIR/erro.log"
   }
   sleep 0.2
   molly_sessao_ativa

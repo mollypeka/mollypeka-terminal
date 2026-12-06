@@ -1,5 +1,14 @@
 # Novidades do MollyPeka Terminal
 
+## 0.8.0
+- Multiplataforma: Android (Termux), Linux, Mac, Windows (Git Bash) e WSL
+- Instalação com um comando (instalar-web.sh e instalar.ps1) direto do GitHub; mpt atualizar puxa a versão nova
+- Instala pacotes com o gerenciador de cada sistema: pkg, apt, dnf, pacman, zypper, apk, brew e winget
+- Claude Code nativo fora do Android (instalador oficial); no Android continua no Ubuntu (proot)
+- Voz da Molly no computador: say (Mac), voz do Windows, spd-say/espeak (Linux) ou a voz neural
+- Manutenção agendada com cron (Linux/Mac/WSL) e Agendador de Tarefas (Windows)
+- Correções de compatibilidade com o Mac (stat, sed, date, timeout)
+
 ## 0.7.0
 - Ponte com o app da Molly (Android): mpt app libera o Termux para o app
 - mpt molly --json / --confirmar: respostas em JSON para o app

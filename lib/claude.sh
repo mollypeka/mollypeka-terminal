@@ -1,12 +1,24 @@
 # Conexão com o Claude: usa o Claude Code logado (conta da pessoa) ou, se não tiver, a chave da API
 DISTRO=ubuntu
 
+# No Android o Claude Code roda num Ubuntu (proot). Nos outros sistemas roda direto.
 claude_instalado() {
+  if [[ "${MPT_SO:-android}" != android ]]; then
+    tem claude || [[ -x "$HOME/.local/bin/claude" ]]; return
+  fi
   tem proot-distro || return 1
   [[ -L "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude" ]]
 }
 
-claude_dentro() {   # roda um comando dentro do Ubuntu, na pasta atual
+# caminho de um arquivo do usuário do jeito que o Claude enxerga (no Android, o HOME vira /root)
+claude_caminho() {
+  if [[ "${MPT_SO:-android}" == android ]]; then printf '/root%s' "${1#"$HOME"}"; else printf '%s' "$1"; fi
+}
+
+claude_dentro() {   # roda um comando onde o Claude Code está, na pasta atual
+  if [[ "${MPT_SO:-android}" != android ]]; then
+    PATH="$HOME/.local/bin:$PATH" bash -c "$1"; return
+  fi
   local rel="${PWD#"$HOME"}"
   [[ "$PWD" == "$HOME"* ]] || rel=""
   proot-distro login "$DISTRO" --termux-home --shared-tmp -- \
@@ -15,9 +27,9 @@ claude_dentro() {   # roda um comando dentro do Ubuntu, na pasta atual
 }
 
 
-MPT_SISTEMA="Você é o Claude, rodando dentro do MollyPeka Terminal, um terminal no Android baseado no Termux. \
-Responda em português do Brasil, de forma curta e direta. Quando der comandos, use os do Termux \
-(pkg install, sem sudo) e coloque cada comando numa linha própria. Se explicar um erro, diga a causa e a correção."
+MPT_SISTEMA="Você é o Claude, rodando dentro do MollyPeka Terminal ($(mpt_nome_so 2>/dev/null || echo Termux)). \
+Responda em português do Brasil, de forma curta e direta. Quando der comandos, use os comandos certos para esse sistema \
+e coloque cada comando numa linha própria. Se explicar um erro, diga a causa e a correção."
 
 # claude_chamar '<json array de mensagens>'  -> imprime a resposta em texto
 claude_chamar() {

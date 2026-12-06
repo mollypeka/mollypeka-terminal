@@ -30,7 +30,7 @@ _cuidar_checar() {
 
   # cache de pacotes (seguro limpar)
   local cache="${PREFIX:-/usr}/var/cache/apt/archives"
-  if [[ -d "$cache" ]]; then
+  if [[ "$MPT_SO" == android && -d "$cache" ]]; then
     local kb; kb="$(du -sk "$cache" 2>/dev/null | cut -f1)"
     if [[ "$kb" =~ ^[0-9]+$ ]] && (( kb > 51200 )); then
       if tem pkg && pkg clean >/dev/null 2>&1; then FEITO+=("$(t "Limpei %s MB de cache de pacotes" "$(( kb / 1024 ))")"); fi
@@ -38,7 +38,7 @@ _cuidar_checar() {
   fi
 
   # pacotes do Termux
-  if tem apt; then
+  if [[ "$MPT_SO" == android ]] && tem apt; then
     local n; n="$(apt list --upgradable 2>/dev/null | grep -c upgradable)"
     if [[ "$n" =~ ^[0-9]+$ ]] && (( n > 0 )); then
       if [[ "$(cfg_get cuidar_pacotes 2>/dev/null)" == sim ]]; then
@@ -127,6 +127,18 @@ _cuidar_agendar() {
   [[ "$hora" =~ ^([0-9]{1,2})(:([0-9]{2}))?h?$ ]] || { echo "$(_tr "Uso: mpt cuidar agendar 08:00")"; return 1; }
   h=$((10#${BASH_REMATCH[1]})); m=$((10#${BASH_REMATCH[3]:-0}))
   (( h < 24 && m < 60 )) || { erro "Horário inválido."; return 1; }
+  local hm; hm="$(printf '%02d:%02d' "$h" "$m")"
+  if [[ "$MPT_SO" == windows ]]; then   # Windows: Agendador de Tarefas
+    local bash_exe; bash_exe="$(cygpath -w "$(command -v bash)" 2>/dev/null || echo bash.exe)"
+    schtasks.exe //Create //F //SC DAILY //ST "$hm" //TN "MollyPeka cuidar" \
+      //TR "\"$bash_exe\" -lc 'mpt cuidar --auto'" >/dev/null || { erro "Não consegui agendar no Windows."; return 1; }
+    cfg_set cuidar_hora "$hm"; ok "$(t "Pronto! Vou cuidar do celular todo dia às %s." "$hm")"; return 0
+  fi
+  if [[ "$MPT_SO" != android ]]; then   # Linux, Mac e WSL: crontab do sistema
+    tem crontab || { erro "Este sistema não tem crontab. Instale o cron e tente de novo."; return 1; }
+    { crontab -l 2>/dev/null | grep -v '# mpt-cuidar'; printf '%d %d * * * PATH=%s:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin %s cuidar --auto >/dev/null 2>&1 # mpt-cuidar\n' "$m" "$h" "$MPT_BASE/bin" "$MPT_BASE/bin/mpt"; } | crontab -
+    cfg_set cuidar_hora "$hm"; ok "$(t "Pronto! Vou cuidar do celular todo dia às %s." "$hm")"; return 0
+  fi
   precisa crontab cronie || return 1
   tem sv-enable || pkg_instalar termux-services >/dev/null 2>&1
   local linha; linha="$(printf '%d %d * * * PATH=%s/bin:/system/bin %s/bin/mpt cuidar --auto >/dev/null 2>&1 # mpt-cuidar' "$m" "$h" "${PREFIX}" "${PREFIX}")"
@@ -139,6 +151,7 @@ _cuidar_agendar() {
 }
 
 _cuidar_desagendar() {
+  [[ "$MPT_SO" == windows ]] && schtasks.exe //Delete //F //TN "MollyPeka cuidar" >/dev/null 2>&1
   tem crontab && { crontab -l 2>/dev/null | grep -v '# mpt-cuidar' | crontab -; }
   cfg_set cuidar_hora ""
   ok "Manutenção diária desligada."

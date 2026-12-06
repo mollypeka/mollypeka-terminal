@@ -31,8 +31,8 @@ principal() {
     info "$(t "Digite %sexec bash%s para recarregar." "${ROSA}" "${R}")"
   fi
 
-  if tem pkg && confirma "Atualizar também os pacotes do Termux?"; then
-    pkg upgrade -y && ok "Pacotes atualizados."
+  if [[ "$(mpt_gerenciador)" != nenhum ]] && confirma "Atualizar também os pacotes do sistema?"; then
+    pkg_atualizar_tudo && ok "Pacotes atualizados."
   fi
 }
 

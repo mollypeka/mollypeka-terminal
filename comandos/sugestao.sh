@@ -12,7 +12,7 @@ principal() {
   precisa jq || return 1
   local titulo_i corpo url
   titulo_i="Sugestão: ${texto:0:60}"
-  corpo="$texto"$'\n\n---\nmpt '"$MPT_VERSAO"' | '"$(uname -m)"' | Android '"$(getprop ro.build.version.release 2>/dev/null || echo "$(_tr '?')")"
+  corpo="$texto"$'\n\n---\nmpt '"$MPT_VERSAO"' | '"$(uname -m)"' | '"$(mpt_nome_so)"' '"$(getprop ro.build.version.release 2>/dev/null)"
   url="https://github.com/$REPO/issues/new?title=$(jq -rn --arg s "$titulo_i" '$s|@uri')&body=$(jq -rn --arg s "$corpo" '$s|@uri')"
   if tem termux-open-url; then
     termux-open-url "$url"

@@ -39,7 +39,7 @@ Responda só o JSON com a fala resumindo o resultado em 1 frase, comandos [] e l
 
 # responde um pedido em JSON: {fala, expressao, comandos, explicacao, precisa_confirmar, id, resultado}
 molly_json_responder() {
-  local pedido="$1" id="${2:-$(date +%s%N)}"
+  local pedido="$1" id="${2:-$(mpt_id)}"
   molly_historico_add "$(cfg_get nome 2>/dev/null || echo Usuário)" "$pedido"
   if ! molly_pensar "$pedido"; then
     jq -n --arg e "$(grep -v 'proot warning' "$MOLLY_DIR/erro.log" 2>/dev/null | tail -n 2)" \
@@ -103,7 +103,7 @@ molly_servidor() {
 
 # cliente: manda para o servidor (rápido) ou responde direto (mais lento)
 molly_cliente() {  # molly_cliente '<json do pedido sem id>'
-  local id; id="$(date +%s%N)"
+  local id; id="$(mpt_id)"
   if molly_servidor_ativo; then
     jq -c --arg id "$id" '. + {id:$id}' <<<"$1" > "$MOLLY_FIFO"
     local i; for (( i=0; i<1800; i++ )); do

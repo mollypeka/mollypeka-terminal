@@ -52,7 +52,7 @@ _dica() {
 _projetos_recentes() {
   local d
   for d in "$HOME"/*/.git; do
-    [[ -d "$d" ]] && printf '%s %s\n' "$(stat -c %Y "$d/.." 2>/dev/null || echo 0)" "$(basename "$(dirname "$d")")"
+    [[ -d "$d" ]] && printf '%s %s\n' "$(mpt_mtime "$d/..")" "$(basename "$(dirname "$d")")"
   done | sort -rn | head -3 | cut -d' ' -f2-
 }
 

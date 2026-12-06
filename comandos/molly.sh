@@ -194,7 +194,7 @@ _molly_esquecer() {
     confirma "Apagar tudo o que a Molly aprendeu?" || return 0
     : > "$MOLLY_MEMORIA"; : > "$MOLLY_HIST"; ok "Memória apagada."
   elif [[ "$n" =~ ^[0-9]+$ ]]; then
-    sed -i "${n}d" "$MOLLY_MEMORIA" && ok "$(t "Esqueci o item %s." "$n")"
+    mpt_sed_i "${n}d" "$MOLLY_MEMORIA" && ok "$(t "Esqueci o item %s." "$n")"
   else
     echo "$(_tr "Uso: mpt molly esquecer <n> | tudo")"
   fi

@@ -4,22 +4,30 @@
 
 Terminal do Android baseado no Termux, com visual preto e rosa, comandos em português e o Claude dentro.
 
-## Instalar (no Termux)
+## Instalar
+
+**Android (Termux), Linux, Mac e WSL**, num terminal:
 
 ```bash
-pkg install -y unzip
-termux-setup-storage            # libera acesso à pasta Download (aceite a permissão)
-cd ~ && unzip -o /sdcard/Download/mollypeka-terminal.zip
-bash mollypeka-terminal/instalar.sh
-exec bash
+curl -fsSL https://raw.githubusercontent.com/mollypeka/mollypeka-terminal/main/instalar-web.sh | bash
 ```
 
-Depois:
+**Windows**, no PowerShell:
 
-```bash
-mpt chave       # cola a chave da API do Claude
-mpt ajuda       # lista de comandos
+```powershell
+irm https://raw.githubusercontent.com/mollypeka/mollypeka-terminal/main/instalar.ps1 | iex
 ```
+
+Depois abra um terminal novo (no Windows, o **Git Bash**) e digite `mpt ajuda`.
+
+**Atualizar**, em qualquer sistema: `mpt atualizar`
+
+| Sistema | Onde roda | Observações |
+|---|---|---|
+| Android | Termux | tudo, inclusive voz pelo microfone, Termux:API e o app da Molly |
+| Linux | bash | pacotes com apt/dnf/pacman/zypper/apk; voz com spd-say ou espeak |
+| Mac | bash 4+ (`brew install bash`) | pacotes com brew; voz com `say` |
+| Windows | Git Bash | pacotes com winget; voz do Windows; ou use o WSL como Linux |
 
 ## Claude Code com a sua conta
 
@@ -30,8 +38,8 @@ mpt claude            # abre o Claude Code na pasta atual; na 1ª vez faça logi
 
 Cada pessoa que instala o pacote entra com a própria conta (Pro ou Max). Depois disso,
 `mpt ia` e `mpt chat` usam essa conta automaticamente, sem chave de API.
-O Claude Code oficial não roda direto no Android, por isso ele fica num Ubuntu (proot-distro)
-que enxerga as mesmas pastas do Termux.
+No Android o Claude Code oficial roda num Ubuntu (proot-distro) que enxerga as pastas do Termux.
+No Linux, Mac e Windows o `mpt claude instalar` usa o instalador oficial da Anthropic.
 
 Para o Claude mexer em mais coisas do celular (notificações, câmera, SMS, bateria...):
 instale o app **Termux:API** (F-Droid) e rode `pkg install termux-api`. O Claude Code

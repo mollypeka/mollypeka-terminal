@@ -5,6 +5,7 @@ _MPT_RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$_MPT_RAIZ/lib/ui.sh"
 MPT_HOME="${MPT_HOME:-$HOME/.mpt}"
 source "$_MPT_RAIZ/lib/config.sh"
+source "$_MPT_RAIZ/lib/sistema.sh"
 source "$_MPT_RAIZ/lib/i18n.sh"
 source "$_MPT_RAIZ/lib/tela.sh"
 MPT_VERSAO="$(head -1 "$_MPT_RAIZ/VERSION" 2>/dev/null || echo 0.0.0)"
@@ -18,7 +19,7 @@ PS1='\[\033[38;5;235m\]▐\[\033[48;5;235;38;5;196m\]•\[\033[38;5;218m\]‿\[\
 
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
-alias ll='ls -lah --color=auto'
+if ls --color=auto >/dev/null 2>&1; then alias ll='ls -lah --color=auto'; else alias ll='ls -lahG'; fi
 alias ..='cd ..'
 alias limpar='clear && tela_mostrar'
 
