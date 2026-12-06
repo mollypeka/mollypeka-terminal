@@ -1,7 +1,7 @@
 source "$MPT_RAIZ/lib/claude.sh"
 
 principal() {
-  _s() { printf "  %s%-14s%s %s\n" "$CINZA" "$(_tr "$1")" "$R" "$2"; }
+  _s() { local r; r="$(_tr "$1")"; printf "  %s%s%*s%s %s\n" "$CINZA" "$r" $(( 14 - ${#r} )) "" "$R" "$2"; }
   titulo "Status"
   _s "Pasta" "$(pwd)"
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

@@ -23,3 +23,5 @@ tela|screen,pantalla
 nome|name,nombre
 idioma|language,lang,idioma
 claude|claude-code
+molly|assistant,asistente
+cuidar|care,maintain,maintenance,cuidar,mantener

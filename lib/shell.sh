@@ -22,6 +22,13 @@ alias ll='ls -lah --color=auto'
 alias ..='cd ..'
 alias limpar='clear && tela_mostrar'
 
+# Se a manutenção não rodou nas últimas 26h (sem agendador), a Molly faz em segundo plano
+_mpt_ult="$(cat "$MPT_HOME/molly/ultimo-cuidado" 2>/dev/null || echo 0)"
+if [[ -n "$(cfg_get cuidar_hora 2>/dev/null)" && "$_mpt_ult" =~ ^[0-9]+$ ]] && (( $(date +%s) - _mpt_ult > 93600 )); then
+  ( mpt cuidar --auto >/dev/null 2>&1 & ) 2>/dev/null
+fi
+unset _mpt_ult
+
 # Banner só na primeira abertura da sessão
 if [[ -z "${_MPT_BANNER:-}" ]]; then
   export _MPT_BANNER=1

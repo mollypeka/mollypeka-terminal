@@ -23,7 +23,7 @@ info "Copiando arquivos..."
 mkdir -p "$DEST" "$BIN" "$MPT_HOME/ext"
 if [[ "$ORIGEM" != "$DEST" ]]; then
   rm -rf "${DEST:?}"/*
-  cp -r "$ORIGEM"/bin "$ORIGEM"/lib "$ORIGEM"/comandos "$ORIGEM"/tema "$ORIGEM"/extensoes "$ORIGEM"/idiomas "$ORIGEM"/VERSION "$ORIGEM"/CHANGELOG.md "$DEST"/
+  cp -r "$ORIGEM"/bin "$ORIGEM"/lib "$ORIGEM"/comandos "$ORIGEM"/tema "$ORIGEM"/extensoes "$ORIGEM"/idiomas "$ORIGEM"/arte "$ORIGEM"/VERSION "$ORIGEM"/CHANGELOG.md "$DEST"/
 fi
 chmod +x "$DEST/bin/mpt"
 ln -sf "$DEST/bin/mpt" "$BIN/mpt"

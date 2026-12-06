@@ -61,3 +61,14 @@ claude_pergunta() {
   msgs=$(jq -n --arg t "$1" '[{role:"user", content:$t}]')
   claude_chamar "$msgs"
 }
+
+# claude_pergunta_bruta "prompt completo"  -> sem o texto de sistema do terminal (a Molly usa o dela)
+claude_pergunta_bruta() {
+  if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && claude_instalado; then
+    claude_dentro "claude -p $(printf '%q' "$1")"
+    return
+  fi
+  local MPT_SISTEMA="Siga exatamente as instruções da mensagem do usuário."
+  local msgs; msgs=$(jq -n --arg t "$1" '[{role:"user", content:$t}]')
+  claude_chamar "$msgs"
+}

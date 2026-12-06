@@ -1,5 +1,16 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.0
+- Molly: assistente em pixel art (gatinha rosa com laço) com 6 expressões e boca que mexe quando fala
+- mpt molly: conversa por texto ou voz; ela pensa com o Claude, propõe comandos e só roda com sua permissão
+- Se um comando dela der erro, ela tenta consertar
+- Bloqueio de comandos perigosos (apagar tudo, formatar, sudo)
+- Memória que cresce com o tempo: mpt molly memoria / esquecer
+- mpt cuidar: confere bateria, espaço, pacotes, versão e projetos; limpa cache e manda notificação com o rosto dela
+- mpt cuidar agendar 08:00: manutenção diária automática; mpt cuidar config: backup e atualização automáticos
+- mpt molly atalho: atalho com o rosto dela na tela inicial (Termux:Widget)
+- Aparência editável em arte/molly_gerar.py
+
 ## 0.4.1
 - Comando digitado errado sugere o certo (mpt atualiza → mpt atualizar)
 - mpt atualizar não pede mais usuário e senha quando o repositório não existe

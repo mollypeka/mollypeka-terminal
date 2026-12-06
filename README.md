@@ -37,6 +37,21 @@ Para o Claude mexer em mais coisas do celular (notificações, câmera, SMS, bat
 instale o app **Termux:API** (F-Droid) e rode `pkg install termux-api`. O Claude Code
 sempre pede sua permissão antes de rodar um comando.
 
+## 🐱 Molly, sua assistente
+
+```bash
+pkg install termux-api      # + app Termux:API (F-Droid) para voz, bateria e notificações
+mpt molly                   # conversa (digite "voz" para falar com ela)
+mpt molly "organiza minha pasta Download"
+mpt cuidar                  # ela confere e conserta o celular
+mpt cuidar agendar 08:00    # todo dia
+mpt molly atalho            # rosto dela na tela inicial (app Termux:Widget)
+```
+
+Ela pensa com o Claude (sua conta, via `mpt claude`), aprende com o tempo (`mpt molly memoria`)
+e nunca roda comandos sem sua confirmação. Comandos destrutivos são bloqueados.
+Para mudar a aparência dela, edite `arte/molly_gerar.py` e rode `python3 arte/molly_gerar.py`.
+
 ## Comandos
 
 | Comando | O que faz |

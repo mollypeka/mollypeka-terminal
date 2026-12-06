@@ -17,6 +17,15 @@ principal() {
   linha puxar    ""               "baixa as novidades do GitHub"
   linha conectar "<url>"          "liga a pasta a um repositório do GitHub"
 
+  titulo "Molly"
+  linha molly    ""               "conversa com a Molly, sua assistente"
+  linha molly    "\"...\""          "pede algo para a Molly fazer"
+  linha molly    "$(_tr ouvir)"     "fala com ela pelo microfone"
+  linha molly    "$(_tr memoria)"   "o que ela já aprendeu"
+  linha cuidar   ""               "a Molly confere e conserta o celular"
+  linha cuidar   "$(_tr agendar) 08:00" "manutenção todo dia nesse horário"
+  linha molly    "$(_tr atalho)"    "atalho dela na tela inicial"
+
   titulo "Claude"
   linha claude   ""               "abre o Claude Code com a SUA conta"
   linha claude   "$(_tr instalar)" "instala o Claude Code (1ª vez)"
