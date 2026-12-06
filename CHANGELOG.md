@@ -1,5 +1,11 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.2
+- Voz natural para a Molly: mpt molly voz neural (Francisca, Thalita e outras vozes neurais)
+- mpt molly voz vozes lista as opções; mpt molly voz neural <nome> escolhe
+- mpt molly voz android <motor> para escolher o motor do Android (ex.: Google)
+- Tom de voz mais leve e boca sincronizada até o fim da fala
+
 ## 0.5.1
 - Nova aparência da Molly: menina de cabelo preto e olhos vermelhos, a partir da folha de personagem (arte/folha.png)
 - Expressões no terminal em pixel art de 30 colunas, com contorno claro para aparecer no fundo preto

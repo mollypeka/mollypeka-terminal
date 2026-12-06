@@ -35,19 +35,50 @@ molly_balao() {  # texto em balão rosa
 
 # ---------- voz ----------
 molly_voz_ligada() {
-  [[ "$(cfg_get molly_voz 2>/dev/null)" != "nao" ]] && tem termux-tts-speak
+  [[ "$(cfg_get molly_voz 2>/dev/null)" != "nao" ]] || return 1
+  tem termux-tts-speak || { [[ "$(cfg_get molly_motor 2>/dev/null)" == neural ]] && tem edge-tts; }
 }
 
 _molly_lang_voz() {
   case "$MPT_IDIOMA" in en) echo en-US ;; es) echo es-ES ;; *) echo pt-BR ;; esac
 }
 
+# voz neural padrão de cada idioma (pode trocar com: mpt molly voz neural <nome>)
+molly_voz_neural_padrao() {
+  case "$MPT_IDIOMA" in en) echo en-US-AvaNeural ;; es) echo es-MX-DaliaNeural ;; *) echo pt-BR-FranciscaNeural ;; esac
+}
+
+_molly_tocar() {  # toca um mp3 e espera terminar
+  if tem mpv; then mpv --no-video --really-quiet "$1" >/dev/null 2>&1
+  elif tem termux-media-player; then
+    termux-media-player play "$1" >/dev/null 2>&1
+    sleep 1; while termux-media-player info 2>/dev/null | grep -qi playing; do sleep 0.3; done
+  else return 1; fi
+}
+
+# fala em segundo plano; imprime o PID para a animação acompanhar
+_molly_voz_iniciar() {
+  local texto="$1" motor voz arq
+  motor="$(cfg_get molly_motor 2>/dev/null)"
+  if [[ "$motor" == neural ]] && tem edge-tts; then
+    voz="$(cfg_get molly_voz_nome 2>/dev/null)"; [[ -z "$voz" || "$voz" != "$(_molly_lang_voz)"* ]] && voz="$(molly_voz_neural_padrao)"
+    arq="$MOLLY_DIR/fala.mp3"
+    ( if timeout 20 edge-tts --voice "$voz" --rate=+4% --pitch=+12Hz --text "$texto" --write-media "$arq" >/dev/null 2>&1 && _molly_tocar "$arq"; then :
+      else tem termux-tts-speak && termux-tts-speak -l "$(_molly_lang_voz)" "$texto"; fi ) >/dev/null 2>&1 &
+    echo $!; return
+  fi
+  local motor_android; motor_android="$(cfg_get molly_motor_android 2>/dev/null)"
+  local args=(-l "$(_molly_lang_voz)" -r 1.0 -p 1.15)
+  [[ -n "$motor_android" ]] && args+=(-e "$motor_android")
+  termux-tts-speak "${args[@]}" "$texto" >/dev/null 2>&1 &
+  echo $!
+}
+
 # fala com animação da boca; o desenho já deve estar na tela (expressão final em $2)
 molly_falar() {
   local texto="$1" final="${2:-normal}" pid=""
   if molly_voz_ligada; then
-    termux-tts-speak -l "$(_molly_lang_voz)" -r 1.05 "$texto" >/dev/null 2>&1 &
-    pid=$!
+    pid="$(_molly_voz_iniciar "$texto")"
   fi
   if [[ -t 1 ]]; then
     local n=$(( ${#texto} / 14 )); (( n < 3 )) && n=3; (( n > 24 )) && n=24
@@ -59,7 +90,7 @@ molly_falar() {
     _molly_trocar "$final"
   fi
   molly_balao "$texto"
-  [[ -n "$pid" ]] && wait "$pid" 2>/dev/null
+  [[ -n "$pid" ]] && while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
   return 0
 }
 
