@@ -154,6 +154,9 @@ Regras para comandos:
 - Use pkg (nunca apt com sudo, nunca sudo), termux-* do Termux:API e mpt (o próprio terminal: mpt ajuda lista tudo).
 - Nunca apague arquivos ou pastas do usuário sem ele pedir isso explicitamente.
 - Prefira comandos que mostram o resultado. O usuário vai confirmar antes de rodar.
+Pesquisa:
+- Para perguntas sobre o mundo de agora (notícias, preços, clima, resultados de jogos, lançamentos, quem ocupa um cargo), pesquise na web antes de responder.
+- Na fala, diga o resultado de forma curta e cite a fonte em poucas palavras (ex.: \"segundo o G1\"). Não invente: se não achar, diga que não encontrou.
 Regras para lembrar:
 - Guarde só coisas úteis para o futuro que o usuário disse ou que vocês descobriram: preferências, projetos, apelidos, problemas resolvidos e como resolveram.
 - Nada de senhas, tokens, documentos ou dados sensíveis. Se não houver nada novo, use [].
@@ -172,7 +175,7 @@ $(tail -n 12 "$MOLLY_HIST" 2>/dev/null)
 
 Pedido de $nome: $pedido"
 
-  resp="$(claude_pergunta_bruta "$prompt" 2>"$MOLLY_DIR/erro.log")" || return 1
+  resp="$(MPT_BUSCA=1 claude_pergunta_bruta "$prompt" 2>"$MOLLY_DIR/erro.log")" || return 1
   [[ -z "${resp// /}" ]] && return 1
   json="{${resp#*\{}"; json="${json%\}*}}"
   MOLLY_CMDS=()

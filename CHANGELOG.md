@@ -1,5 +1,8 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.3
+- A Molly pesquisa na web pelo Claude quando a pergunta é sobre o mundo de agora (notícias, clima, preços, resultados) e diz a fonte
+
 ## 0.5.2
 - Voz natural para a Molly: mpt molly voz neural (Francisca, Thalita e outras vozes neurais)
 - mpt molly voz vozes lista as opções; mpt molly voz neural <nome> escolhe

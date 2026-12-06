@@ -33,8 +33,9 @@ claude_chamar() {
   precisa jq || return 1
   precisa curl || return 1
   modelo="$(cfg_get modelo)"; modelo="${modelo:-claude-sonnet-5-5}"
-  corpo=$(jq -n --arg m "$modelo" --arg s "$MPT_SISTEMA" --argjson msgs "$1" \
-    '{model:$m, max_tokens:2048, system:$s, messages:$msgs}') || return 1
+  corpo=$(jq -n --arg m "$modelo" --arg s "$MPT_SISTEMA" --argjson msgs "$1" --arg busca "${MPT_BUSCA:-0}" \
+    '{model:$m, max_tokens:2048, system:$s, messages:$msgs}
+     + (if $busca == "1" then {tools:[{type:"web_search_20250305", name:"web_search", max_uses:3}]} else {} end)') || return 1
 
   # A chave vai por arquivo temporário (não aparece na lista de processos)
   resp=$(curl -sS --connect-timeout 15 --max-time 120 https://api.anthropic.com/v1/messages \
@@ -65,7 +66,9 @@ claude_pergunta() {
 # claude_pergunta_bruta "prompt completo"  -> sem o texto de sistema do terminal (a Molly usa o dela)
 claude_pergunta_bruta() {
   if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && claude_instalado; then
-    claude_dentro "claude -p $(printf '%q' "$1")"
+    local extra=""
+    [[ "${MPT_BUSCA:-0}" == 1 ]] && extra=" --allowedTools WebSearch WebFetch"
+    claude_dentro "claude -p$extra $(printf '%q' "$1")"
     return
   fi
   local MPT_SISTEMA="Siga exatamente as instruções da mensagem do usuário."
