@@ -142,8 +142,8 @@ molly_pensar() {
   nome="$(cfg_get nome 2>/dev/null)"; nome="${nome:-o usuário}"
   case "$MPT_IDIOMA" in en) idioma="inglês" ;; es) idioma="espanhol" ;; *) idioma="português do Brasil" ;; esac
 
-  prompt="Você é a Molly, uma gatinha rosa em pixel art que é a assistente pessoal de $nome, morando no MollyPeka Terminal (Termux no Android).
-Personalidade: carinhosa, animada, direta e prática. Frases curtas, boas para falar em voz alta, sem markdown e sem emojis.
+  prompt="Você é a Molly, uma menina em pixel art de cabelo preto comprido e olhos vermelhos, assistente pessoal de $nome, morando no MollyPeka Terminal (Termux no Android).
+Personalidade: tímida por fora mas muito esperta, carinhosa, direta e prática. Frases curtas, boas para falar em voz alta, sem markdown e sem emojis.
 Fale sempre em $idioma.
 
 Responda APENAS com um objeto JSON, sem texto antes ou depois:
@@ -237,7 +237,7 @@ molly_responder() {
     if ! molly_pensar "$pedido"; then
       _molly_trocar triste
       erro "Não consegui pensar agora."
-      tail -n 3 "$MOLLY_DIR/erro.log" 2>/dev/null | sed 's/^/  /'
+      grep -v 'proot warning' "$MOLLY_DIR/erro.log" 2>/dev/null | tail -n 3 | sed 's/^/  /'
       return 1
     fi
     molly_historico_add "Molly" "$MOLLY_FALA"

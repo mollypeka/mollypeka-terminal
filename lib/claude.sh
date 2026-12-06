@@ -66,9 +66,10 @@ claude_pergunta() {
 # claude_pergunta_bruta "prompt completo"  -> sem o texto de sistema do terminal (a Molly usa o dela)
 claude_pergunta_bruta() {
   if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && claude_instalado; then
+    # o pedido vem ANTES das opções; a lista de ferramentas é um valor só, separado por vírgula
     local extra=""
-    [[ "${MPT_BUSCA:-0}" == 1 ]] && extra=" --allowedTools WebSearch WebFetch"
-    claude_dentro "claude -p$extra $(printf '%q' "$1")"
+    [[ "${MPT_BUSCA:-0}" == 1 ]] && extra=" --allowedTools WebSearch,WebFetch"
+    claude_dentro "claude -p $(printf '%q' "$1")$extra"
     return
   fi
   local MPT_SISTEMA="Siga exatamente as instruções da mensagem do usuário."

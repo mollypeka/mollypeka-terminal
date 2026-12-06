@@ -1,5 +1,10 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.6
+- Corrigido: "Não consegui pensar agora" ao conversar com a Molly (a opção de pesquisa engolia o pedido)
+- Aviso do proot não aparece mais nos erros
+- Personalidade da Molly atualizada para a nova aparência
+
 ## 0.5.5
 - Mini Molly (rostinho de 5 caracteres) no lugar dos emojis: prompt, "pensando..." e balão de fala
 
