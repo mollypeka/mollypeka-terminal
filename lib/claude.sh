@@ -32,7 +32,7 @@ claude_chamar() {
   fi
   precisa jq || return 1
   precisa curl || return 1
-  modelo="$(cfg_get modelo)"; modelo="${modelo:-claude-sonnet-5-5}"
+  modelo="${MPT_MODELO_API:-$(cfg_get modelo)}"; modelo="${modelo:-claude-sonnet-5-5}"
   corpo=$(jq -n --arg m "$modelo" --arg s "$MPT_SISTEMA" --argjson msgs "$1" --arg busca "${MPT_BUSCA:-0}" \
     '{model:$m, max_tokens:2048, system:$s, messages:$msgs}
      + (if $busca == "1" then {tools:[{type:"web_search_20250305", name:"web_search", max_uses:3}]} else {} end)') || return 1
@@ -69,10 +69,14 @@ claude_pergunta_bruta() {
     # o pedido vem ANTES das opções; a lista de ferramentas é um valor só, separado por vírgula
     local extra=""
     [[ "${MPT_BUSCA:-0}" == 1 ]] && extra=" --allowedTools WebSearch,WebFetch"
+    [[ -n "${MPT_MODELO:-}" ]] && extra+=" --model $MPT_MODELO"
     claude_dentro "claude -p $(printf '%q' "$1")$extra"
     return
   fi
   local MPT_SISTEMA="Siga exatamente as instruções da mensagem do usuário."
+  case "${MPT_MODELO:-}" in
+    haiku) local MPT_MODELO_API=claude-haiku-5-5 ;; sonnet) local MPT_MODELO_API=claude-sonnet-5-5 ;; opus) local MPT_MODELO_API=claude-opus-5-5 ;;
+  esac
   local msgs; msgs=$(jq -n --arg t "$1" '[{role:"user", content:$t}]')
   claude_chamar "$msgs"
 }

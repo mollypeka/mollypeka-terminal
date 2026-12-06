@@ -26,6 +26,7 @@ _molly_ola() {
 
 _molly_conversa() {
   _molly_pronta || return 1
+  molly_sessao_iniciar >/dev/null 2>&1   # o Claude vai abrindo em segundo plano enquanto ela dá oi
   _molly_ola
   printf '  %s%s%s\n\n' "$CINZA" "$(_tr "Escreva o pedido. Digite voz para falar, sair para terminar.")" "$R"
   local modo=texto msg
@@ -34,13 +35,82 @@ _molly_conversa() {
     case "${msg,,}" in
       "") [[ "$modo" == voz ]] && { modo=texto; info "Voltei para o modo texto."; }; continue ;;
       sair|tchau|exit|quit|salir|adiós|adios|bye) break ;;
-      voz|voice) if tem termux-speech-to-text; then modo=voz; else aviso "Para falar comigo, instale o app Termux:API e rode: pkg install termux-api"; fi; continue ;;
-      texto|text) modo=texto; continue ;;
+      voz|voice) if tem termux-speech-to-text; then modo=voz; MOLLY_MODO_VOZ=1; else aviso "Para falar comigo, instale o app Termux:API e rode: pkg install termux-api"; fi; continue ;;
+      texto|text) modo=texto; MOLLY_MODO_VOZ=0; continue ;;
     esac
     molly_responder "$msg"
     echo
   done
+  molly_sessao_fechar
   echo; molly_rosto piscando; molly_falar "$(_tr "Até mais! Tô aqui se precisar.")" normal
+}
+
+# ---------- modo sempre ligada ----------
+# Escuta o tempo todo; quando ouve "Molly ...", responde. "Molly, pode descansar" desliga.
+_MOLLY_NOMES='molly|moly|mollie|móli|moli|mole|mólly|polly|molle|mo li'
+
+_molly_tira_nome() {  # tira a palavra de ativação e devolve o resto do pedido
+  local t="${1,,}"
+  t="$(sed -E "s/^.*\b($_MOLLY_NOMES)\b[,.!? ]*//" <<<"$t")"
+  printf '%s' "$t"
+}
+
+_molly_sempre() {
+  _molly_pronta || return 1
+  tem termux-speech-to-text || { aviso "Para falar comigo, instale o app Termux:API e rode: pkg install termux-api"; return 1; }
+  MOLLY_MODO_VOZ=1
+  tem termux-wake-lock && termux-wake-lock
+  molly_sessao_iniciar >/dev/null 2>&1
+  clear; echo; molly_rosto normal; molly_piscar
+  molly_falar "$(_tr "Tô ligada! É só me chamar pelo nome.")" feliz
+  printf '  %s%s%s\n\n' "$CINZA" "$(_tr "Diga: Molly, (seu pedido). Para desligar: Molly, pode descansar.")" "$R"
+  local ouvido pedido vazios=0
+  while true; do
+    ouvido="$(termux-speech-to-text 2>/dev/null | tail -1)"
+    if [[ -z "${ouvido// /}" ]]; then
+      vazios=$((vazios+1)); (( vazios > 3 )) && sleep 1; continue
+    fi
+    vazios=0
+    [[ "${ouvido,,}" =~ ($_MOLLY_NOMES) ]] || continue      # não chamou a Molly: ignora
+    pedido="$(_molly_tira_nome "$ouvido")"
+    if [[ "$pedido" =~ (pode descansar|desliga|desligar|tchau|go to sleep|stop listening|descansa|apágate) ]]; then
+      break
+    fi
+    if [[ -z "${pedido// /}" ]]; then                       # chamou só "Molly": ela pergunta
+      molly_falar_rapido "$(_tr "Oi? Pode falar.")"
+      pedido="$(termux-speech-to-text 2>/dev/null | tail -1)"
+      [[ -z "${pedido// /}" ]] && continue
+    fi
+    printf '%s%s ❯%s %s\n' "$ROSA" "$(_tr "você")" "$R" "$pedido"
+    molly_responder "$pedido"
+    echo
+  done
+  molly_sessao_fechar
+  tem termux-wake-unlock && termux-wake-unlock
+  echo; molly_rosto piscando; molly_falar "$(_tr "Tá bom, vou descansar. Me chama quando precisar.")" normal
+}
+
+_molly_liberdade_cmd() {
+  case "${1:-}" in
+    1|2|3) cfg_set molly_liberdade "$1"; ok "$(t "Liberdade da Molly: %s" "$1")" ;;
+    *)
+      titulo "Liberdade da Molly"
+      printf '  %s: %s\n' "$(_tr "Atual")" "$(molly_liberdade)"
+      printf '  1  %s\n' "$(_tr "pede confirmação para tudo")"
+      printf '  2  %s\n' "$(_tr "comandos seguros rodam sozinhos (padrão)")"
+      printf '  3  %s\n' "$(_tr "roda quase tudo sozinha; só o sensível pede confirmação")"
+      echo; printf '  %s%s%s\n' "$CINZA" "$(_tr "Comandos perigosos são sempre bloqueados. Mensagens, ligações, contatos, câmera e localização sempre pedem confirmação.")" "$R"
+      echo "  mpt molly liberdade 1|2|3" ;;
+  esac
+}
+
+_molly_modelo_cmd() {
+  case "${1:-}" in
+    rapido|rápido|fast|rapida) cfg_set molly_modelo rapido;  ok "$(_tr "Modelo rápido (Haiku): respostas mais ágeis.")" ;;
+    normal|sonnet)             cfg_set molly_modelo normal;  ok "$(_tr "Modelo normal (Sonnet): equilíbrio.")" ;;
+    esperto|smart|opus)        cfg_set molly_modelo esperto; ok "$(_tr "Modelo esperto (Opus): mais inteligente e mais lento.")" ;;
+    *) info "$(t "Modelo atual: %s" "$(molly_modelo)")"; echo "  mpt molly modelo rapido|normal|esperto" ;;
+  esac
 }
 
 _molly_memoria() {
@@ -68,10 +138,12 @@ _molly_atalho() {
   mkdir -p "$dir/icons" "$dir/tasks"
   printf '#!/data/data/com.termux/files/usr/bin/bash\nexec %s/bin/mpt molly\n' "${PREFIX:-/data/data/com.termux/files/usr}" > "$dir/Molly"
   printf '#!/data/data/com.termux/files/usr/bin/bash\nexec %s/bin/mpt cuidar --auto\n' "${PREFIX:-/data/data/com.termux/files/usr}" > "$dir/tasks/Molly cuidar"
+  printf '#!/data/data/com.termux/files/usr/bin/bash\nexec %s/bin/mpt molly sempre\n' "${PREFIX:-/data/data/com.termux/files/usr}" > "$dir/Molly sempre"
+  chmod +x "$dir/Molly sempre"; cp "$MPT_RAIZ/arte/molly-feliz.png" "$dir/icons/Molly sempre.png" 2>/dev/null
   chmod +x "$dir/Molly" "$dir/tasks/Molly cuidar"
   cp "$MPT_RAIZ/arte/molly.png" "$dir/icons/Molly.png" 2>/dev/null
   cp "$MPT_RAIZ/arte/molly-feliz.png" "$dir/icons/Molly cuidar.png" 2>/dev/null
-  ok "Atalhos criados: Molly e Molly cuidar."
+  ok "Atalhos criados: Molly, Molly sempre e Molly cuidar."
   info "Instale o app Termux:Widget (F-Droid) e adicione o widget na tela inicial."
 }
 
@@ -150,6 +222,9 @@ principal() {
     ouvir|listen|escuchar)    _molly_pronta || return 1; tem termux-speech-to-text || { aviso "Instale o app Termux:API e rode: pkg install termux-api"; return 1; }
                               local m; m="$(molly_ouvir voz)"; [[ -n "$m" ]] && molly_responder "$m" ;;
     voz|voice)                shift; _molly_voz "$@" ;;
+    sempre|always|siempre|ligada) _molly_sempre ;;
+    liberdade|freedom|libertad) _molly_liberdade_cmd "${2:-}" ;;
+    modelo|model)             _molly_modelo_cmd "${2:-}" ;;
     memoria|memória|memory)   _molly_memoria ;;
     esquecer|forget|olvidar)  _molly_esquecer "${2:-}" ;;
     atalho|shortcut|atajo)    _molly_atalho ;;

@@ -1,5 +1,16 @@
 # Novidades do MollyPeka Terminal
 
+## 0.6.0
+- Molly sempre ligada: mpt molly sempre. Ela escuta o tempo todo e responde quando você chama "Molly, ..."; "Molly, pode descansar" desliga
+- Muito mais rápida: o Claude fica aberto durante a conversa (não reinicia a cada pergunta), usa o modelo rápido (Haiku) e manda só o necessário
+- Voz em streaming: começa a falar em cerca de 1 segundo; o texto aparece na hora
+- Mais liberdade: mpt molly liberdade 1|2|3. No nível 2 (padrão) comandos seguros rodam sozinhos
+- Mensagens, ligações, contatos, câmera e localização sempre pedem confirmação; comandos perigosos sempre bloqueados
+- Ela conhece as ferramentas do celular (lanterna, volume, brilho, wi-fi, área de transferência, abrir apps por link, SMS, fotos...)
+- No modo voz, confirma por voz ("sim", "pode") e conta o resultado falando
+- mpt molly modelo rapido|normal|esperto
+- Atalho "Molly sempre" na tela inicial
+
 ## 0.5.6
 - Corrigido: "Não consegui pensar agora" ao conversar com a Molly (a opção de pesquisa engolia o pedido)
 - Aviso do proot não aparece mais nos erros
