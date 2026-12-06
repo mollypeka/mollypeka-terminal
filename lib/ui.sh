@@ -9,6 +9,10 @@ AMARELO=$'\033[93m'
 N=$'\033[1m'
 R=$'\033[0m'
 
+# Mini Molly para o prompt e mensagens (cabelo preto, olhos vermelhos, boca rosa)
+MOLLY_CARA=$'\033[38;5;235m▐\033[48;5;235;38;5;196m•\033[38;5;218m‿\033[38;5;196m•\033[0;38;5;235m▌\033[0m'
+MOLLY_CARA_PENSANDO=$'\033[38;5;235m▐\033[48;5;235;38;5;196m•\033[38;5;218m_\033[38;5;196m•\033[0;38;5;235m▌\033[0m'
+
 declare -gA _T 2>/dev/null || true
 _tr()    { local k="$*"; printf '%s' "${_T[$k]:-$k}"; }   # tradução de texto fixo
 

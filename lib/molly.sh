@@ -28,7 +28,7 @@ molly_piscar() {
 
 molly_balao() {  # texto em balão rosa
   local larg; larg="$(tput cols 2>/dev/null || echo 50)"; (( larg > 70 )) && larg=70
-  printf '%s╭─ Molly%s\n' "$ROSA" "$R"
+  printf '%s╭─%s %s %sMolly%s\n' "$ROSA" "$R" "$MOLLY_CARA" "$ROSA" "$R"
   printf '%s\n' "$1" | fold -s -w $(( larg - 3 )) | while IFS= read -r l; do printf '%s│%s %s\n' "$ROSA" "$R" "$l"; done
   printf '%s╰─%s\n' "$ROSA" "$R"
 }

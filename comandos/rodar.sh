@@ -12,7 +12,7 @@ principal() {
     if confirma "Quer que o Claude explique e diga como corrigir?"; then
       local p
       p="Rodei no Termux: \`$*\` e terminou com código $codigo. Explique o erro e diga como corrigir."$'\n\nÚltimas linhas da saída:\n```\n'"$(tail -n 80 "$log")"$'\n```'
-      printf "%s♥ %s%s\r" "$CINZA" "$(_tr "analisando...")" "$R"
+      printf "%s %s%s%s\r" "$MOLLY_CARA_PENSANDO" "$CINZA" "$(_tr "analisando...")" "$R"
       local resp; resp="$(claude_pergunta "$p")" && printf "\033[K%s%sClaude:%s\n%s\n" "$ROSA" "$N" "$R" "$resp"
     fi
   fi

@@ -1,5 +1,8 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.5
+- Mini Molly (rostinho de 5 caracteres) no lugar dos emojis: prompt, "pensando..." e balão de fala
+
 ## 0.5.4
 - A Molly substitui os gatinhos: tela de abertura, cabeçalho e ícone
 - Prompt e indicadores com coração vermelho (♥) no lugar do gato
