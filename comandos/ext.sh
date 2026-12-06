@@ -57,7 +57,7 @@ ext_instalar() {
   aviso "Extensões rodam código no seu celular. Só instale de quem você confia."
   confirma "$(t "Instalar '%s' de %s?" "$nome" "$url")" || return 0
   rm -rf "${EXT_DIR:?}/$nome"
-  git clone -q --depth 1 "$url" "$EXT_DIR/$nome" || { erro "Falha ao baixar."; return 1; }
+  GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 "$url" "$EXT_DIR/$nome" || { erro "Falha ao baixar."; return 1; }
   if [[ ! -f "$EXT_DIR/$nome/run" ]]; then
     erro "Essa extensão não tem o arquivo 'run'."; rm -rf "${EXT_DIR:?}/$nome"; return 1
   fi

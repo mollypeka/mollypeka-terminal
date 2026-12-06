@@ -32,6 +32,12 @@ elif [[ -x "$MPT_HOME/ext/$cmd/run" ]]; then
   exec "$MPT_HOME/ext/$cmd/run" "$@"
 else
   erro "$(t "O comando '%s' não existe." "$cmd")"
+  # sugere o comando parecido (ex.: "atualiza" -> "atualizar")
+  if (( ${#cmd} >= 3 )); then
+    sug="$(grep -v '^#' "$MPT_RAIZ/idiomas/comandos.txt" | tr '|,' '\n\n' | grep -v '^$' |
+      awk -v c="$cmd" 'index($0,c)==1 || index(c,substr($0,1,length($0)-1))==1 && length($0)>3 {print; exit}')"
+    [[ -n "$sug" ]] && info "$(t "Você quis dizer: %s?" "${ROSA}mpt $sug${R}")"
+  fi
   info "$(t "Digite %smpt ajuda%s para ver a lista." "${ROSA}" "${R}")"
   exit 1
 fi

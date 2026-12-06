@@ -8,11 +8,11 @@ principal() {
 
   if [[ -d "$fonte/.git" ]]; then
     info "Buscando novidades..."
-    git -C "$fonte" pull -q --ff-only || { erro "Não consegui atualizar (sem internet?)."; return 1; }
+    GIT_TERMINAL_PROMPT=0 git -C "$fonte" pull -q --ff-only || { erro "Não consegui atualizar (sem internet?)."; return 1; }
   else
     info "$(t "Baixando do GitHub (%s)..." "$MPT_REPO")"
     rm -rf "$fonte"
-    if ! git clone -q --depth 20 "https://github.com/$MPT_REPO.git" "$fonte" 2>/dev/null; then
+    if ! GIT_TERMINAL_PROMPT=0 git clone -q --depth 20 "https://github.com/$MPT_REPO.git" "$fonte" 2>/dev/null; then
       erro "$(t "Não achei o repositório %s no GitHub." "$MPT_REPO")"
       info "Quando ele for publicado, este comando passa a funcionar."
       return 1

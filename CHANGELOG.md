@@ -1,5 +1,9 @@
 # Novidades do MollyPeka Terminal
 
+## 0.4.1
+- Comando digitado errado sugere o certo (mpt atualiza → mpt atualizar)
+- mpt atualizar não pede mais usuário e senha quando o repositório não existe
+
 ## 0.4.0
 - Multilíngue: português, inglês e espanhol, detectado pelo idioma do celular
 - Os comandos funcionam em qualquer idioma (mpt install = mpt instalar = mpt instalar)
