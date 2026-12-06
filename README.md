@@ -50,7 +50,7 @@ mpt molly atalho            # rosto dela na tela inicial (app Termux:Widget)
 
 Ela pensa com o Claude (sua conta, via `mpt claude`), aprende com o tempo (`mpt molly memoria`)
 e nunca roda comandos sem sua confirmação. Comandos destrutivos são bloqueados.
-Para mudar a aparência dela, edite `arte/molly_gerar.py` e rode `python3 arte/molly_gerar.py`.
+Para mudar a aparência dela, troque `arte/folha.png` (ajuste as caixas das expressões em `arte/molly_da_imagem.py`) e rode `python3 arte/molly_da_imagem.py`.
 
 ## Comandos
 

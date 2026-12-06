@@ -1,5 +1,11 @@
 # Novidades do MollyPeka Terminal
 
+## 0.5.1
+- Nova aparência da Molly: menina de cabelo preto e olhos vermelhos, a partir da folha de personagem (arte/folha.png)
+- Expressões no terminal em pixel art de 30 colunas, com contorno claro para aparecer no fundo preto
+- Notificações e atalho usam as imagens em alta da folha
+- Para trocar a aparência: substitua arte/folha.png e rode python3 arte/molly_da_imagem.py
+
 ## 0.5.0
 - Molly: assistente em pixel art (gatinha rosa com laço) com 6 expressões e boca que mexe quando fala
 - mpt molly: conversa por texto ou voz; ela pensa com o Claude, propõe comandos e só roda com sua permissão

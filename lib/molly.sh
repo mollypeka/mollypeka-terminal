@@ -10,7 +10,7 @@ MOLLY_CUIDADOS="$MOLLY_DIR/cuidados.log"
 mkdir -p "$MOLLY_DIR"
 
 # ---------- aparência ----------
-MOLLY_ALT=7   # linhas do desenho
+MOLLY_ALT="${MOLLY_ALT:-7}"   # linhas do desenho (definido por molly_arte.sh)
 
 molly_rosto() {  # molly_rosto <expressão>
   printf '%s\n' "${MOLLY_ARTE[${1:-normal}]:-${MOLLY_ARTE[normal]}}"
