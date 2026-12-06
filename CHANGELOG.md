@@ -1,5 +1,11 @@
 # Novidades do MollyPeka Terminal
 
+## 0.7.0
+- Ponte com o app da Molly (Android): mpt app libera o Termux para o app
+- mpt molly --json / --confirmar: respostas em JSON para o app
+- mpt molly servidor: mantém o Claude aberto e responde o app em frações de segundo
+- Correção: saída dos comandos às vezes vinha vazia
+
 ## 0.6.1
 - mpt molly microfone: testa o microfone e mostra como resolver (permissão, app Google, bateria)
 - Modo sempre ligada mostra "ouvindo..." e o que ela ouviu, e avisa quando o microfone não pega nada

@@ -7,6 +7,7 @@
 # mpt molly atalho          cria atalho na tela inicial (Termux:Widget)
 source "$MPT_RAIZ/lib/claude.sh"
 source "$MPT_RAIZ/lib/molly.sh"
+source "$MPT_RAIZ/lib/molly_ponte.sh"
 
 _molly_pronta() {
   precisa jq || return 1
@@ -289,6 +290,16 @@ principal() {
                               local m; m="$(molly_ouvir voz)"; [[ -n "$m" ]] && molly_responder "$m" ;;
     voz|voice)                shift; _molly_voz "$@" ;;
     sempre|always|siempre|ligada) _molly_sempre ;;
+    # --- usados pelo app da Molly (respostas em JSON) ---
+    --json)                   shift; molly_cliente "$(jq -cn --arg p "$*" '{tipo:"pedido", pedido:$p}')" ;;
+    --confirmar)              molly_cliente "$(jq -cn --arg a "${2:-}" --arg r "${3:-sim}" '{tipo:"confirmar", alvo:$a, resposta:$r}')" ;;
+    --estado)                 jq -n --arg n "$(cfg_get nome 2>/dev/null)" --arg c "$(molly_cerebro)" --arg l "$(molly_liberdade)" \
+                                --argjson s "$(molly_servidor_ativo && echo true || echo false)" --arg v "$MPT_VERSAO" \
+                                '{nome:$n, cerebro:$c, liberdade:$l, servidor:$s, versao:$v}' ;;
+    servidor|server)          case "${2:-}" in
+                                parar|stop) molly_servidor_ativo && molly_cliente '{"tipo":"parar"}' >/dev/null; ok "Servidor da Molly desligado." ;;
+                                *) _molly_pronta >/dev/null || return 1; molly_servidor ;;
+                              esac ;;
     liberdade|freedom|libertad) _molly_liberdade_cmd "${2:-}" ;;
     microfone|mic|microphone|microfono) _molly_microfone ;;
     cerebro|cérebro|brain)    shift; _molly_cerebro_cmd "$@" ;;

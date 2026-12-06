@@ -30,6 +30,7 @@ principal() {
   linha cuidar   ""               "a Molly confere e conserta o celular"
   linha cuidar   "$(_tr agendar) 08:00" "manutenção todo dia nesse horário"
   linha molly    "$(_tr atalho)"    "atalho dela na tela inicial"
+  linha app      ""               "prepara o Termux para o app da Molly"
 
   titulo "Claude"
   linha claude   ""               "abre o Claude Code com a SUA conta"
