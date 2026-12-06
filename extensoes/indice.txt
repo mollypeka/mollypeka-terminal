@@ -1,0 +1,4 @@
+# Loja de extensões do MollyPeka Terminal
+# Formato: nome|url-do-repositorio-git|descrição curta
+# Exemplo:
+# clima|https://github.com/mollypeka/mpt-clima.git|previsão do tempo no terminal

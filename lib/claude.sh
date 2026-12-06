@@ -1,0 +1,63 @@
+# Conexão com o Claude: usa o Claude Code logado (conta da pessoa) ou, se não tiver, a chave da API
+DISTRO=ubuntu
+
+claude_instalado() {
+  tem proot-distro || return 1
+  [[ -L "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude" ]]
+}
+
+claude_dentro() {   # roda um comando dentro do Ubuntu, na pasta atual
+  local rel="${PWD#"$HOME"}"
+  [[ "$PWD" == "$HOME"* ]] || rel=""
+  proot-distro login "$DISTRO" --termux-home --shared-tmp -- \
+    env HOME=/root PATH="/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    bash -lc "cd \"/root$rel\" 2>/dev/null || cd /root; $1"
+}
+
+
+MPT_SISTEMA="Você é o Claude, rodando dentro do MollyPeka Terminal, um terminal no Android baseado no Termux. \
+Responda em português do Brasil, de forma curta e direta. Quando der comandos, use os do Termux \
+(pkg install, sem sudo) e coloque cada comando numa linha própria. Se explicar um erro, diga a causa e a correção."
+
+# claude_chamar '<json array de mensagens>'  -> imprime a resposta em texto
+claude_chamar() {
+  local chave modelo corpo resp
+  printf "\r\033[K" >&2   # limpa o "pensando..."
+  chave="${ANTHROPIC_API_KEY:-$(cfg_get chave_api)}"
+  if [[ -z "$chave" ]]; then
+    erro "O Claude ainda não está ligado."
+    info "Com sua conta Claude: ${ROSA}mpt claude instalar${R}  (recomendado)"
+    info "Ou com chave da API:  ${ROSA}mpt chave${R}"
+    return 1
+  fi
+  precisa jq || return 1
+  precisa curl || return 1
+  modelo="$(cfg_get modelo)"; modelo="${modelo:-claude-sonnet-5-5}"
+  corpo=$(jq -n --arg m "$modelo" --arg s "$MPT_SISTEMA" --argjson msgs "$1" \
+    '{model:$m, max_tokens:2048, system:$s, messages:$msgs}') || return 1
+
+  # A chave vai por arquivo temporário (não aparece na lista de processos)
+  resp=$(curl -sS --connect-timeout 15 --max-time 120 https://api.anthropic.com/v1/messages \
+    -H @<(printf 'x-api-key: %s\n' "$chave") \
+    -H "anthropic-version: 2023-06-01" \
+    -H "content-type: application/json" \
+    --data-binary @- <<<"$corpo") || { erro "Sem conexão com a internet?"; return 1; }
+
+  if jq -e '.error' <<<"$resp" >/dev/null 2>&1; then
+    erro "Claude respondeu com erro: $(jq -r '.error.message' <<<"$resp")"
+    return 1
+  fi
+  jq -r '[.content[]? | select(.type=="text") | .text] | join("")' <<<"$resp"
+}
+
+# claude_pergunta "texto"  -> atalho para uma pergunta única
+claude_pergunta() {
+  if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && claude_instalado; then
+    printf "\r\033[K" >&2
+    claude_dentro "claude -p $(printf '%q' "$MPT_SISTEMA"$'\n\n'"$1")"
+    return
+  fi
+  local msgs
+  msgs=$(jq -n --arg t "$1" '[{role:"user", content:$t}]')
+  claude_chamar "$msgs"
+}

@@ -1,0 +1,19 @@
+# mpt tema [nome]  -> troca as cores do Termux
+principal() {
+  local nome="${1:-}" arq
+  if [[ -z "$nome" ]]; then
+    titulo "Temas"
+    for arq in "$MPT_RAIZ"/tema/*.cores; do
+      printf "  %s%s%s\n" "$ROSA" "$(basename "$arq" .cores)" "$R"
+    done
+    echo "  Uso: mpt tema <nome>"
+    return 0
+  fi
+  arq="$MPT_RAIZ/tema/$nome.cores"
+  [[ "$nome" =~ ^[a-z0-9-]+$ && -f "$arq" ]] || { erro "Tema '$nome' não existe."; return 1; }
+  mkdir -p "$HOME/.termux"
+  cp "$arq" "$HOME/.termux/colors.properties"
+  tem termux-reload-settings && termux-reload-settings
+  cfg_set tema "$nome"
+  ok "Tema '$nome' aplicado."
+}
