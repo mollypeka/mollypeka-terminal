@@ -4,6 +4,7 @@ set -e
 ORIGEM="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SILENCIOSO=0; [[ "${1:-}" == "--silencioso" ]] && SILENCIOSO=1
 source "$ORIGEM/lib/ui.sh"
+MPT_HOME="$HOME/.mpt"; source "$ORIGEM/lib/i18n.sh"
 
 BASE="${PREFIX:-$HOME/.local}"
 DEST="$BASE/share/mollypeka-terminal"
@@ -11,7 +12,7 @@ BIN="$BASE/bin"
 MPT_HOME="$HOME/.mpt"
 
 [[ $SILENCIOSO -eq 0 ]] && gato
-[[ "${PREFIX:-}" == *com.termux* ]] || aviso "Não parece ser o Termux. Vou instalar mesmo assim em $BASE."
+[[ "${PREFIX:-}" == *com.termux* ]] || aviso "$(t "Não parece ser o Termux. Vou instalar mesmo assim em %s." "$BASE")"
 
 if [[ $SILENCIOSO -eq 0 ]] && command -v pkg >/dev/null 2>&1; then
   info "Instalando o básico (git, curl, jq)..."
@@ -22,7 +23,7 @@ info "Copiando arquivos..."
 mkdir -p "$DEST" "$BIN" "$MPT_HOME/ext"
 if [[ "$ORIGEM" != "$DEST" ]]; then
   rm -rf "${DEST:?}"/*
-  cp -r "$ORIGEM"/bin "$ORIGEM"/lib "$ORIGEM"/comandos "$ORIGEM"/tema "$ORIGEM"/extensoes "$ORIGEM"/VERSION "$ORIGEM"/CHANGELOG.md "$DEST"/
+  cp -r "$ORIGEM"/bin "$ORIGEM"/lib "$ORIGEM"/comandos "$ORIGEM"/tema "$ORIGEM"/extensoes "$ORIGEM"/idiomas "$ORIGEM"/VERSION "$ORIGEM"/CHANGELOG.md "$DEST"/
 fi
 chmod +x "$DEST/bin/mpt"
 ln -sf "$DEST/bin/mpt" "$BIN/mpt"
@@ -58,7 +59,7 @@ command -v termux-reload-settings >/dev/null 2>&1 && termux-reload-settings || t
 ok "MollyPeka Terminal instalado!"
 if [[ $SILENCIOSO -eq 0 ]]; then
   echo
-  info "Feche e abra o Termux (ou digite ${ROSA}exec bash${R}) para ver o visual novo."
-  info "Para ligar o Claude: ${ROSA}mpt chave${R}"
-  info "Para ver tudo:       ${ROSA}mpt ajuda${R}"
+  info "$(t "Feche e abra o Termux (ou digite %sexec bash%s) para ver o visual novo." "$ROSA" "$R")"
+  info "$(t "Para ligar o Claude: %s" "${ROSA}mpt claude${R}")"
+  info "$(t "Para ver tudo: %s" "${ROSA}mpt $(c ajuda)${R}")"
 fi

@@ -8,12 +8,12 @@ principal() {
   if git diff --cached --quiet; then
     info "Nada novo para salvar."
   else
-    git commit -qm "$msg" && ok "Salvo: $msg"
+    git commit -qm "$msg" && ok "$(t "Salvo: %s" "$msg")"
   fi
 
   if git remote get-url origin >/dev/null 2>&1; then
     local ramo; ramo="$(git branch --show-current)"
-    info "Enviando para o GitHub ($ramo)..."
+    info "$(t "Enviando para o GitHub (%s)..." "$ramo")"
     git push -u origin "$ramo" && ok "Enviado."
   else
     aviso "Sem GitHub ligado. Use: mpt conectar <url>"

@@ -20,6 +20,6 @@ pkg_remover() {
 # Garante que um programa existe, instalando o pacote se faltar
 precisa() {  # precisa <programa> [pacote]
   tem "$1" && return 0
-  info "Instalando ${2:-$1}..."
+  info "$(t "Instalando %s..." "${2:-$1}")"
   pkg_instalar "${2:-$1}"
 }

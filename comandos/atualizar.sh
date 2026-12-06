@@ -10,10 +10,10 @@ principal() {
     info "Buscando novidades..."
     git -C "$fonte" pull -q --ff-only || { erro "Não consegui atualizar (sem internet?)."; return 1; }
   else
-    info "Baixando do GitHub ($MPT_REPO)..."
+    info "$(t "Baixando do GitHub (%s)..." "$MPT_REPO")"
     rm -rf "$fonte"
     if ! git clone -q --depth 20 "https://github.com/$MPT_REPO.git" "$fonte" 2>/dev/null; then
-      erro "Não achei o repositório $MPT_REPO no GitHub."
+      erro "$(t "Não achei o repositório %s no GitHub." "$MPT_REPO")"
       info "Quando ele for publicado, este comando passa a funcionar."
       return 1
     fi
@@ -24,11 +24,11 @@ principal() {
   rm -f "$MPT_HOME/versao-remota" "$MPT_HOME/.checado-hoje"
 
   if [[ "$depois" == "$antes" ]]; then
-    ok "Você já está na versão mais nova ($antes)."
+    ok "$(t "Você já está na versão mais nova (%s)." "$antes")"
   else
-    ok "Atualizado: $antes → $depois"
+    ok "$(t "Atualizado: %s → %s" "$antes" "$depois")"
     mostrar_novidades "$fonte/CHANGELOG.md" "$antes"
-    info "Digite ${ROSA}exec bash${R} para recarregar."
+    info "$(t "Digite %sexec bash%s para recarregar." "${ROSA}" "${R}")"
   fi
 
   if tem pkg && confirma "Atualizar também os pacotes do Termux?"; then

@@ -14,18 +14,19 @@ garante_git_usuario() {
 principal() {
   local tipo="${1:-}" nome="${2:-}"
   if [[ -z "$tipo" || -z "$nome" ]]; then
-    echo "Uso: mpt novo <site|node|python|vazio> <nome>"
+    echo "$(_tr "Uso: mpt novo <site|node|python|vazio> <nome>")"
     return 1
   fi
   if [[ ! "$nome" =~ ^[A-Za-z0-9._-]+$ ]]; then
     erro "Use só letras, números, ponto, - ou _ no nome."; return 1
   fi
-  if [[ -e "$nome" ]]; then erro "Já existe uma pasta '$nome' aqui."; return 1; fi
+  if [[ -e "$nome" ]]; then erro "$(t "Já existe uma pasta '%s' aqui." "$nome")"; return 1; fi
   garante_git_usuario || return 1
 
   mkdir -p "$nome" && cd "$nome" || return 1
   printf "# %s\n\nCriado com o MollyPeka Terminal.\n" "$nome" > README.md
 
+  case "$tipo" in empty|vacio) tipo=vazio ;; esac
   case "$tipo" in
     site)
       cat > index.html <<EOF
@@ -59,11 +60,11 @@ EOF
       printf "__pycache__/\n.venv/\n.env\n" > .gitignore
       ;;
     vazio) : ;;
-    *) erro "Tipo desconhecido: $tipo (use site, node, python ou vazio)"; cd ..; rm -rf "$nome"; return 1 ;;
+    *) erro "$(t "Tipo desconhecido: %s (use site, node, python ou vazio)" "$tipo")"; cd ..; rm -rf "$nome"; return 1 ;;
   esac
 
   git init -q && git add -A && git commit -qm "Projeto criado com MollyPeka Terminal"
-  ok "Projeto '$nome' ($tipo) criado em $(pwd)"
-  info "Entre na pasta: ${ROSA}cd $nome${R}"
-  info "Ligar ao GitHub: ${ROSA}mpt conectar <url-do-repositorio>${R}"
+  ok "$(t "Projeto '%s' (%s) criado em %s" "$nome" "$tipo" "$(pwd)")"
+  info "$(t "Entre na pasta: %scd %s%s" "${ROSA}" "$nome" "${R}")"
+  info "$(t "Ligar ao GitHub: %smpt conectar <url-do-repositorio>%s" "${ROSA}" "${R}")"
 }

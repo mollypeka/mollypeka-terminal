@@ -10,24 +10,19 @@ export MPT_RAIZ MPT_HOME MPT_VERSAO
 source "$MPT_RAIZ/lib/ui.sh"
 source "$MPT_RAIZ/lib/config.sh"
 source "$MPT_RAIZ/lib/pacotes.sh"
+source "$MPT_RAIZ/lib/i18n.sh"
 mkdir -p "$MPT_HOME/ext"
 
 cmd="${1:-ajuda}"
 shift 2>/dev/null || true
 
-# Atalhos
 case "$cmd" in
-  -h|--help|help|"?") cmd=ajuda ;;
-  -v|--versao|versao|version) printf "MollyPeka Terminal %s\n" "$MPT_VERSAO"; exit 0 ;;
-  i|install) cmd=instalar ;;
-  s|save)    cmd=salvar ;;
-  p|pull)    cmd=puxar ;;
-  c)         cmd=chat ;;
-  r|run)     cmd=rodar ;;
+  -v|--versao|--version|versao|version) printf "MollyPeka Terminal %s\n" "$MPT_VERSAO"; exit 0 ;;
 esac
+cmd="$(mpt_comando_interno "$cmd")"   # aceita o comando em qualquer idioma
 
 if [[ ! "$cmd" =~ ^[a-z0-9-]+$ ]]; then
-  erro "Nome de comando inválido: $cmd"; exit 1
+  erro "$(t "Nome de comando inválido: %s" "$cmd")"; exit 1
 fi
 
 if [[ -f "$MPT_RAIZ/comandos/$cmd.sh" ]]; then
@@ -36,7 +31,7 @@ if [[ -f "$MPT_RAIZ/comandos/$cmd.sh" ]]; then
 elif [[ -x "$MPT_HOME/ext/$cmd/run" ]]; then
   exec "$MPT_HOME/ext/$cmd/run" "$@"
 else
-  erro "O comando '$cmd' não existe."
-  info "Digite ${ROSA}mpt ajuda${R} para ver a lista."
+  erro "$(t "O comando '%s' não existe." "$cmd")"
+  info "$(t "Digite %smpt ajuda%s para ver a lista." "${ROSA}" "${R}")"
   exit 1
 fi

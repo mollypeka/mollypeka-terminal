@@ -1,0 +1,25 @@
+# comando-interno|nomes aceitos em qualquer idioma (português, inglês, espanhol...)
+# Todos os nomes funcionam em qualquer idioma: "mpt install" e "mpt instalar" fazem o mesmo.
+ajuda|help,ayuda,h,?,-h,--help
+instalar|install,i
+remover|remove,uninstall,eliminar,desinstalar
+versoes|versions,versiones
+novo|new,nuevo,crear
+salvar|save,guardar,s
+puxar|pull,traer,p
+conectar|connect
+ia|ai,ask,preguntar
+chat|c
+rodar|run,ejecutar,correr,r
+chave|key,clave
+ext|extensions,extensiones,extensoes
+tema|theme
+status|estado
+atualizar|update,upgrade,actualizar
+novidades|news,whatsnew,novedades
+ideias|ideas
+sugestao|suggest,feedback,sugerencia,sugerir
+tela|screen,pantalla
+nome|name,nombre
+idioma|language,lang,idioma
+claude|claude-code

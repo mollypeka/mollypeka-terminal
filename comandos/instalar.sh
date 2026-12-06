@@ -33,17 +33,17 @@ principal() {
   local ling="${1:-}" versao="${2:-}"
   if [[ -z "$ling" ]]; then
     titulo "Instalar linguagem"
-    echo "  Uso: mpt instalar <linguagem> [versao]"
-    echo "  Exemplos: mpt instalar node | mpt instalar python 3.11 | mpt instalar java 17"
-    echo "  Prontas: node python java go rust c php ruby kotlin lua"
+    echo "$(_tr "  Uso: mpt instalar <linguagem> [versao]")"
+    echo "$(_tr "  Exemplos: mpt instalar node | mpt instalar python 3.11 | mpt instalar java 17")"
+    echo "$(_tr "  Prontas: node python java go rust c php ruby kotlin lua")"
     return 0
   fi
 
   # Java tem versões prontas no Termux
   if [[ "$ling" =~ ^(java|jdk)$ && -n "$versao" ]]; then
-    info "Instalando Java $versao..."
-    pkg_instalar "openjdk-$versao" && ok "Java $versao instalado." && return 0
-    aviso "O Termux não tem o Java $versao pronto. Tente 17 ou 21."; return 1
+    info "$(t "Instalando Java %s..." "$versao")"
+    pkg_instalar "openjdk-$versao" && ok "$(t "Java %s instalado." "$versao")" && return 0
+    aviso "$(t "O Termux não tem o Java %s pronto. Tente 17 ou 21." "$versao")"; return 1
   fi
   if [[ "$ling" =~ ^(node|nodejs|js)$ && "$versao" == "lts" ]]; then
     pkg_instalar nodejs-lts && ok "Node LTS instalado."; return
@@ -51,9 +51,9 @@ principal() {
 
   if [[ -z "$versao" ]]; then
     local p; p="$(pacote_termux "$ling")"
-    info "Instalando $ling (pacote $p)..."
-    if pkg_instalar "$p"; then ok "$ling instalado."
-    else erro "Não consegui instalar $ling. Confira o nome com: pkg search $ling"; return 1; fi
+    info "$(t "Instalando %s (pacote %s)..." "$ling" "$p")"
+    if pkg_instalar "$p"; then ok "$(t "%s instalado." "$ling")"
+    else erro "$(t "Não consegui instalar %s. Confira o nome com: pkg search %s" "$ling" "$ling")"; return 1; fi
     return 0
   fi
 
@@ -63,12 +63,12 @@ principal() {
     pkg_instalar mise || { erro "Não consegui instalar o mise."; return 1; }
   fi
   local m; m="$(nome_mise "$ling")"
-  info "Instalando $m $versao com o mise (pode demorar se precisar compilar)..."
+  info "$(t "Instalando %s %s com o mise (pode demorar se precisar compilar)..." "$m" "$versao")"
   if mise use -g "$m@$versao"; then
-    ok "$m $versao instalado e ativado."
-    info "Abra uma nova sessão (ou digite ${ROSA}exec bash${R}) para usar."
+    ok "$(t "%s %s instalado e ativado." "$m" "$versao")"
+    info "$(t "Abra uma nova sessão (ou digite %sexec bash%s) para usar." "${ROSA}" "${R}")"
   else
-    erro "Essa versão não funcionou no Android. Tente outra ou sem versão: mpt instalar $ling"
+    erro "$(t "Essa versão não funcionou no Android. Tente outra ou sem versão: mpt instalar %s" "$ling")"
     return 1
   fi
 }

@@ -1,5 +1,5 @@
 # Tela de abertura do MollyPeka Terminal (estilo painel, se adapta à largura do celular)
-# Depende de: ui.sh, config.sh
+# Depende de: ui.sh, config.sh, i18n.sh
 
 MPT_REPO="${MPT_REPO:-mollypeka/mollypeka-terminal}"
 
@@ -41,16 +41,18 @@ _gato_grande() {  # 5 linhas de pixel art
     "${p} ▀▄▄▄▄▄▄▄▄▄▄▄▀ ${R}"
 }
 
-_dicas=(
-  "mpt novo site loja: projeto pronto"
-  "mpt salvar: envia tudo pro GitHub"
-  "mpt rodar <cmd>: Claude explica erros"
-  "cmd 2>&1 | mpt ia: explica a saída"
-  "mpt ext criar: seu próprio comando"
-  "mpt ideias: pedidos da comunidade"
-  "mpt tema noite: troca as cores"
-  "mpt claude: Claude Code na sua conta"
-)
+_dica() {
+  case $(( RANDOM % 8 )) in
+    0) printf 'mpt %s site: %s' "$(c novo)" "$(_tr "projeto pronto")" ;;
+    1) printf 'mpt %s: %s' "$(c salvar)" "$(_tr "envia tudo pro GitHub")" ;;
+    2) printf 'mpt %s <cmd>: %s' "$(c rodar)" "$(_tr "Claude explica erros")" ;;
+    3) printf 'cmd 2>&1 | mpt %s: %s' "$(c ia)" "$(_tr "explica a saída")" ;;
+    4) printf 'mpt %s: %s' "$(c ext)" "$(_tr "seu próprio comando")" ;;
+    5) printf 'mpt %s: %s' "$(c ideias)" "$(_tr "pedidos da comunidade")" ;;
+    6) printf 'mpt %s: %s' "$(c tema)" "$(_tr "troca as cores")" ;;
+    *) printf 'mpt claude: %s' "$(_tr "Claude Code na sua conta")" ;;
+  esac
+}
 
 _projetos_recentes() {
   local d
@@ -86,11 +88,11 @@ tela_mostrar() {
   local w=$(( cols > 78 ? 78 : cols )); (( w < 34 )) && { gato; return 0; }
 
   local nome; nome="$(cfg_get nome 2>/dev/null)"
-  local ola="Bem-vindo de volta!"; [[ -n "$nome" ]] && ola="Bem-vindo de volta, $nome!"
+  local ola; ola="$(_tr "Bem-vindo de volta!")"; [[ -n "$nome" ]] && ola="$(t "Bem-vindo de volta, %s!" "$nome")"
   local pasta="${PWD/#$HOME/~}"
-  local ia="${AMARELO}Claude desligado${R}"
-  if [[ -L "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude" ]]; then ia="${VERDE}Claude Code ligado${R}"
-  elif [[ -n "${ANTHROPIC_API_KEY:-}" || -n "$(cfg_get chave_api 2>/dev/null)" ]]; then ia="${VERDE}Claude via API${R}"; fi
+  local ia="${AMARELO}$(_tr "Claude desligado")${R}"
+  if [[ -L "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude" ]]; then ia="${VERDE}$(_tr "Claude Code ligado")${R}"
+  elif [[ -n "${ANTHROPIC_API_KEY:-}" || -n "$(cfg_get chave_api 2>/dev/null)" ]]; then ia="${VERDE}Claude API${R}"; fi
 
   echo
   _topo "$w" "MollyPeka Terminal v$MPT_VERSAO"
@@ -100,20 +102,22 @@ tela_mostrar() {
   _centro "$w" "$ia ${CINZA}·${R} ${CINZA}${pasta:0:$((w-30))}${R}"
   _base "$w"
 
-  _topo "$w" "Dicas"
-  _lin "$w" "${CINZA}${_dicas[RANDOM % ${#_dicas[@]}]:0:$((w-5))}${R}"
-  _lin "$w" "${CINZA}mpt ajuda mostra todos os comandos${R}"
+  _topo "$w" "$(_tr "Dicas")"
+  local d; d="$(_dica)"
+  _lin "$w" "${CINZA}${d:0:$((w-5))}${R}"
+  d="mpt $(c ajuda): $(_tr "todos os comandos")"
+  _lin "$w" "${CINZA}${d:0:$((w-5))}${R}"
 
   local nova; nova="$(mpt_tem_atualizacao)"
   if [[ -n "$nova" ]]; then
     _lin "$w" ""
-    _lin "$w" "${ROSA}${N}Versão $nova disponível!${R} ${CINZA}mpt atualizar${R}"
+    _lin "$w" "${ROSA}${N}$(t "Versão %s disponível!" "$nova")${R} ${CINZA}mpt $(c atualizar)${R}"
   fi
 
   local projs; projs="$(_projetos_recentes)"
   if [[ -n "$projs" ]]; then
     _lin "$w" ""
-    _lin "$w" "${ROSA}Projetos recentes${R}"
+    _lin "$w" "${ROSA}$(_tr "Projetos recentes")${R}"
     while IFS= read -r l; do _lin "$w" "${CINZA}~/${l:0:$((w-8))}${R}"; done <<<"$projs"
   fi
   _base "$w"

@@ -24,7 +24,7 @@ claude_instalar() {
   claude_dentro "curl -fsSL https://claude.ai/install.sh | bash" || { erro "Falha ao instalar o Claude Code."; return 1; }
   if claude_instalado; then
     ok "Claude Code instalado!"
-    info "Agora rode ${ROSA}mpt claude${R} e entre com a SUA conta Claude (Pro ou Max)."
+    info "$(t "Agora rode %smpt claude%s e entre com a SUA conta Claude (Pro ou Max)." "${ROSA}" "${R}")"
   else
     erro "Instalou, mas não achei o executável. Me mande o print desta tela."
     return 1
@@ -33,9 +33,9 @@ claude_instalar() {
 
 principal() {
   case "${1:-}" in
-    instalar)   claude_instalar; return ;;
-    atualizar)  claude_instalado || { claude_instalar; return; }; claude_dentro "claude update"; return ;;
-    sair-conta) claude_dentro "claude /logout || rm -rf /root/.claude/.credentials.json"; ok "Conta desconectada."; return ;;
+    instalar|install)   claude_instalar; return ;;
+    atualizar|update|actualizar)  claude_instalado || { claude_instalar; return; }; claude_dentro "claude update"; return ;;
+    sair-conta|logout|cerrar-sesion) claude_dentro "claude /logout || rm -rf /root/.claude/.credentials.json"; ok "Conta desconectada."; return ;;
   esac
 
   if ! claude_instalado; then

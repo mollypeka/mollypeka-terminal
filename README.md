@@ -1,5 +1,7 @@
 # 🐱 MollyPeka Terminal (`mpt`)
 
+🇧🇷 Português · 🇺🇸 English · 🇪🇸 Español: the terminal follows your phone's language (`mpt language en`). Commands work in any language: `mpt install` = `mpt instalar`.
+
 Terminal do Android baseado no Termux, com visual preto e rosa, comandos em português e o Claude dentro.
 
 ## Instalar (no Termux)
@@ -63,6 +65,13 @@ Atalhos: `i`=instalar, `s`=salvar, `p`=puxar, `c`=chat, `r`=rodar.
 Uma extensão é uma pasta com um executável `run`. Instalada, vira comando: `mpt <nome>`.
 Crie uma com `mpt ext criar meu-comando` e edite `~/.mpt/ext/meu-comando/run`.
 Para publicar: coloque num repositório do GitHub e adicione uma linha em `extensoes/indice.txt`.
+
+## Traduzir para um idioma novo
+
+1. Copie `idiomas/en.sh` para `idiomas/<código>.sh` (ex.: `fr.sh`)
+2. Traduza só o texto da direita de cada linha (mantenha os `%s`)
+3. Adicione o código em `MPT_IDIOMAS` (`lib/i18n.sh`) e os nomes dos comandos em `idiomas/comandos.txt`
+4. Mande um pull request
 
 ## Estrutura
 

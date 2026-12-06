@@ -9,21 +9,25 @@ AMARELO=$'\033[93m'
 N=$'\033[1m'
 R=$'\033[0m'
 
-ok()     { printf "%s✔%s %s\n" "$VERDE" "$R" "$*"; }
-erro()   { printf "%s✘%s %s\n" "$VERMELHO" "$R" "$*" >&2; }
-info()   { printf "%s➜%s %s\n" "$ROSA" "$R" "$*"; }
-aviso()  { printf "%s!%s %s\n" "$AMARELO" "$R" "$*"; }
-titulo() { printf "\n%s%s━━ %s ━━%s\n" "$ROSA" "$N" "$*" "$R"; }
+declare -gA _T 2>/dev/null || true
+_tr()    { local k="$*"; printf '%s' "${_T[$k]:-$k}"; }   # tradução de texto fixo
+
+ok()     { printf "%s✔%s %s\n" "$VERDE" "$R" "$(_tr "$*")"; }
+erro()   { printf "%s✘%s %s\n" "$VERMELHO" "$R" "$(_tr "$*")" >&2; }
+info()   { printf "%s➜%s %s\n" "$ROSA" "$R" "$(_tr "$*")"; }
+aviso()  { printf "%s!%s %s\n" "$AMARELO" "$R" "$(_tr "$*")"; }
+titulo() { printf "\n%s%s━━ %s ━━%s\n" "$ROSA" "$N" "$(_tr "$*")" "$R"; }
 
 # confirma "pergunta"  -> retorna 0 se o usuário digitar s
 confirma() {
   local r
-  read -rp "${ROSA}?${R} $* [s/N] " r
-  [[ $r =~ ^[sS] ]]
+  local sim="s"; [[ "${MPT_IDIOMA:-pt}" == en ]] && sim="y"
+  read -rp "${ROSA}?${R} $(_tr "$*") [$sim/N] " r
+  [[ $r =~ ^[sSyY] ]]
 }
 
 gato() {
   printf "%s   /\\_/\\  %s\n" "$ROSA" "$R"
   printf "%s  ( %s•.•%s )  %s%sMollyPeka Terminal%s %s%s%s\n" "$ROSA" "$BRANCO" "$ROSA" "$R" "$N" "$R" "$CINZA" "${MPT_VERSAO:-}" "$R"
-  printf "%s   > %s♥%s <   %sdigite %smpt ajuda%s\n\n" "$ROSA" "$ROSA2" "$ROSA" "$CINZA" "$ROSA" "$R"
+  printf "%s   > %s♥%s <   %s%s %smpt %s%s\n\n" "$ROSA" "$ROSA2" "$ROSA" "$CINZA" "$(_tr "digite")" "$ROSA" "$(c ajuda 2>/dev/null || echo ajuda)" "$R"
 }

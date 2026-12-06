@@ -26,8 +26,8 @@ claude_chamar() {
   chave="${ANTHROPIC_API_KEY:-$(cfg_get chave_api)}"
   if [[ -z "$chave" ]]; then
     erro "O Claude ainda não está ligado."
-    info "Com sua conta Claude: ${ROSA}mpt claude instalar${R}  (recomendado)"
-    info "Ou com chave da API:  ${ROSA}mpt chave${R}"
+    info "$(t "Com sua conta Claude: %smpt claude instalar%s  (recomendado)" "${ROSA}" "${R}")"
+    info "$(t "Ou com chave da API:  %smpt chave%s" "${ROSA}" "${R}")"
     return 1
   fi
   precisa jq || return 1
@@ -44,7 +44,7 @@ claude_chamar() {
     --data-binary @- <<<"$corpo") || { erro "Sem conexão com a internet?"; return 1; }
 
   if jq -e '.error' <<<"$resp" >/dev/null 2>&1; then
-    erro "Claude respondeu com erro: $(jq -r '.error.message' <<<"$resp")"
+    erro "$(t "Claude respondeu com erro: %s" "$(jq -r '.error.message' <<<"$resp")")"
     return 1
   fi
   jq -r '[.content[]? | select(.type=="text") | .text] | join("")' <<<"$resp"

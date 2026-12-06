@@ -1,5 +1,12 @@
 # Novidades do MollyPeka Terminal
 
+## 0.4.0
+- Multilíngue: português, inglês e espanhol, detectado pelo idioma do celular
+- Os comandos funcionam em qualquer idioma (mpt install = mpt instalar = mpt instalar)
+- mpt idioma pt|en|es|auto para trocar
+- Ajuda, tela de abertura, mensagens e status traduzidos
+- Para traduzir para outro idioma: copie idiomas/en.sh e traduza o texto da direita
+
 ## 0.3.0
 - Tela de abertura nova, no estilo painel, com o gato em pixel e seu nome (mpt nome)
 - mpt tela: escolha completa, simples ou desligada

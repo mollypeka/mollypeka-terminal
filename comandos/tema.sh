@@ -6,14 +6,14 @@ principal() {
     for arq in "$MPT_RAIZ"/tema/*.cores; do
       printf "  %s%s%s\n" "$ROSA" "$(basename "$arq" .cores)" "$R"
     done
-    echo "  Uso: mpt tema <nome>"
+    echo "$(_tr "  Uso: mpt tema <nome>")"
     return 0
   fi
   arq="$MPT_RAIZ/tema/$nome.cores"
-  [[ "$nome" =~ ^[a-z0-9-]+$ && -f "$arq" ]] || { erro "Tema '$nome' não existe."; return 1; }
+  [[ "$nome" =~ ^[a-z0-9-]+$ && -f "$arq" ]] || { erro "$(t "Tema '%s' não existe." "$nome")"; return 1; }
   mkdir -p "$HOME/.termux"
   cp "$arq" "$HOME/.termux/colors.properties"
   tem termux-reload-settings && termux-reload-settings
   cfg_set tema "$nome"
-  ok "Tema '$nome' aplicado."
+  ok "$(t "Tema '%s' aplicado." "$nome")"
 }
