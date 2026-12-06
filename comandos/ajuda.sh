@@ -24,6 +24,8 @@ principal() {
   linha molly    "$(_tr ouvir)"     "fala com ela pelo microfone"
   linha molly    "$(_tr liberdade) 2" "quanto ela pode fazer sozinha (1-3)"
   linha molly    "$(_tr modelo)"    "rápido, normal ou esperto"
+  linha molly    "$(_tr cerebro)"   "Claude ou IAs gratuitas (OmniRoute)"
+  linha molly    "$(_tr microfone)" "testa e conserta o microfone"
   linha molly    "$(_tr memoria)"   "o que ela já aprendeu"
   linha cuidar   ""               "a Molly confere e conserta o celular"
   linha cuidar   "$(_tr agendar) 08:00" "manutenção todo dia nesse horário"

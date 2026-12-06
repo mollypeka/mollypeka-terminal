@@ -10,6 +10,7 @@ source "$MPT_RAIZ/lib/molly.sh"
 
 _molly_pronta() {
   precisa jq || return 1
+  [[ "$(molly_cerebro)" == compat ]] && return 0
   if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && ! claude_instalado; then
     molly_rosto triste
     molly_balao "$(_tr "Preciso do Claude para pensar. Rode: mpt claude instalar")"
@@ -66,11 +67,18 @@ _molly_sempre() {
   printf '  %s%s%s\n\n' "$CINZA" "$(_tr "Diga: Molly, (seu pedido). Para desligar: Molly, pode descansar.")" "$R"
   local ouvido pedido vazios=0
   while true; do
-    ouvido="$(termux-speech-to-text 2>/dev/null | tail -1)"
+    printf '\r\033[K%s🎤 %s%s' "$CINZA" "$(_tr "ouvindo...")" "$R"
+    ouvido="$(timeout 20 termux-speech-to-text 2>>"$MOLLY_DIR/microfone.log" | tail -1)"
+    printf '\r\033[K'
     if [[ -z "${ouvido// /}" ]]; then
-      vazios=$((vazios+1)); (( vazios > 3 )) && sleep 1; continue
+      vazios=$((vazios+1))
+      if (( vazios == 6 )); then
+        aviso "Não estou ouvindo nada. Rode: mpt molly microfone"
+      fi
+      (( vazios > 3 )) && sleep 1; continue
     fi
     vazios=0
+    printf '%s  (%s: %s)%s\n' "$CINZA" "$(_tr "ouvi")" "$ouvido" "$R"
     [[ "${ouvido,,}" =~ ($_MOLLY_NOMES) ]] || continue      # não chamou a Molly: ignora
     pedido="$(_molly_tira_nome "$ouvido")"
     if [[ "$pedido" =~ (pode descansar|desliga|desligar|tchau|go to sleep|stop listening|descansa|apágate) ]]; then
@@ -88,6 +96,64 @@ _molly_sempre() {
   molly_sessao_fechar
   tem termux-wake-unlock && termux-wake-unlock
   echo; molly_rosto piscando; molly_falar "$(_tr "Tá bom, vou descansar. Me chama quando precisar.")" normal
+}
+
+_molly_microfone() {
+  titulo "Teste do microfone"
+  local ok_api=1
+  if ! tem termux-speech-to-text; then
+    erro "Falta o pacote do Termux:API. Rode: pkg install termux-api"; return 1
+  fi
+  info "1/3 Conferindo o app Termux:API..."
+  if ! timeout 8 termux-battery-status >/dev/null 2>&1; then
+    erro "O app Termux:API não respondeu. Ele precisa estar instalado e vir da mesma loja que o Termux (F-Droid ou GitHub)."
+    ok_api=0
+  else ok "App Termux:API respondendo."; fi
+  info "2/3 Fale alguma coisa agora (você tem uns 10 segundos)..."
+  local r; r="$(timeout 20 termux-speech-to-text 2>/tmp/mpt-mic-erro | tail -1)"
+  if [[ -n "${r// /}" ]]; then
+    ok "$(t "Ouvi: %s" "$r")"
+    info "3/3 O microfone funciona! Agora teste: mpt molly sempre"
+    return 0
+  fi
+  erro "Não ouvi nada."
+  [[ -s /tmp/mpt-mic-erro ]] && sed 's/^/  /' /tmp/mpt-mic-erro | tail -n 3
+  titulo "Como resolver"
+  echo "  1. $(_tr "Configurações > Apps > Termux:API > Permissões > Microfone > Permitir")"
+  echo "  2. $(_tr "Instale ou atualize o app Google (ele faz o reconhecimento de voz)")"
+  echo "  3. $(_tr "Configurações > Gerenciamento geral > Teclado e entrada > Reconhecimento de voz: escolha Google")"
+  echo "  4. $(_tr "Configurações > Apps > Termux:API > Bateria > Sem restrições")"
+  (( ok_api == 0 )) && echo "  5. $(_tr "Reinstale o Termux:API da mesma loja do Termux e rode: pkg install termux-api")"
+  echo "  $(_tr "Depois rode de novo: mpt molly microfone")"
+  return 1
+}
+
+_molly_cerebro_cmd() {
+  case "${1:-}" in
+    claude)
+      cfg_set molly_cerebro claude; ok "Cérebro da Molly: Claude (sua conta)." ;;
+    omniroute)
+      [[ -n "${2:-}" ]] && cfg_set cerebro_chave "$2"
+      cfg_set cerebro_url "http://localhost:20128/v1"; cfg_set cerebro_modelo "${3:-auto}"
+      cfg_set molly_cerebro compat
+      ok "Cérebro da Molly: OmniRoute."
+      tem omniroute || info "$(t "Instale antes: %s" "mpt omniroute instalar")"
+      [[ -z "$(cfg_get cerebro_chave 2>/dev/null)" ]] && aviso "Falta a chave: crie no painel (mpt omniroute painel > API Keys) e rode: mpt molly cerebro omniroute <chave>" ;;
+    url)
+      [[ -z "${2:-}" ]] && { echo "  mpt molly cerebro url <endereço/v1> <modelo> [chave]"; return 1; }
+      cfg_set cerebro_url "$2"; cfg_set cerebro_modelo "${3:-auto}"; [[ -n "${4:-}" ]] && cfg_set cerebro_chave "$4"
+      cfg_set molly_cerebro compat; ok "$(t "Cérebro da Molly: %s" "$2")" ;;
+    *)
+      titulo "Cérebro da Molly"
+      if [[ "$(molly_cerebro)" == compat ]]; then
+        printf '  %s: %s (%s)\n' "$(_tr "Atual")" "$(cfg_get cerebro_url)" "$(cfg_get cerebro_modelo)"
+      else printf '  %s: Claude\n' "$(_tr "Atual")"; fi
+      echo
+      printf '  %-36s %s\n' "mpt molly cerebro claude" "$(_tr "Claude, sua conta (padrão)")"
+      printf '  %-36s %s\n' "mpt molly cerebro omniroute <chave>" "$(_tr "IAs gratuitas pelo OmniRoute")"
+      printf '  %-36s %s\n' "mpt molly cerebro url <url> <modelo>" "$(_tr "qualquer API compatível com OpenAI")"
+      echo; printf '  %s%s%s\n' "$CINZA" "$(_tr "Se o cérebro alternativo falhar, a Molly usa o Claude.")" "$R" ;;
+  esac
 }
 
 _molly_liberdade_cmd() {
@@ -224,6 +290,8 @@ principal() {
     voz|voice)                shift; _molly_voz "$@" ;;
     sempre|always|siempre|ligada) _molly_sempre ;;
     liberdade|freedom|libertad) _molly_liberdade_cmd "${2:-}" ;;
+    microfone|mic|microphone|microfono) _molly_microfone ;;
+    cerebro|cérebro|brain)    shift; _molly_cerebro_cmd "$@" ;;
     modelo|model)             _molly_modelo_cmd "${2:-}" ;;
     memoria|memória|memory)   _molly_memoria ;;
     esquecer|forget|olvidar)  _molly_esquecer "${2:-}" ;;

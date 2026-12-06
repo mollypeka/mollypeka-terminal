@@ -3,6 +3,7 @@
 # Depende de: ui.sh, config.sh, i18n.sh, pacotes.sh, claude.sh
 
 source "$MPT_RAIZ/lib/molly_arte.sh"
+source "$MPT_RAIZ/lib/omniroute.sh"
 MOLLY_DIR="$MPT_HOME/molly"
 MOLLY_MEMORIA="$MOLLY_DIR/memoria.txt"
 MOLLY_HIST="$MOLLY_DIR/historico.txt"
@@ -204,6 +205,10 @@ molly_turno() {
   printf 'Estado agora:\n%s\n\nPedido de %s: %s' "$(molly_contexto)" "$(cfg_get nome 2>/dev/null || echo usuário)" "$1"
 }
 
+molly_cerebro() {  # claude | compat
+  [[ "$(cfg_get molly_cerebro 2>/dev/null)" == compat ]] && echo compat || echo claude
+}
+
 molly_modelo() {
   local m; m="$(cfg_get molly_modelo 2>/dev/null)"
   case "$m" in esperto|smart|opus) echo opus ;; normal|sonnet) echo sonnet ;; *) echo haiku ;; esac
@@ -216,6 +221,7 @@ molly_sessao_iniciar() {
   molly_sessao_ativa && return 0
   [[ -z "${ANTHROPIC_API_KEY:-}" && -z "$(cfg_get chave_api 2>/dev/null)" ]] && claude_instalado || return 1
   [[ "$(cfg_get molly_sessao 2>/dev/null)" == nao ]] && return 1
+  [[ "$(molly_cerebro)" == compat ]] && return 1
   molly_instrucoes > "$MOLLY_DIR/instrucoes.txt"
   local rel="${MOLLY_DIR#"$HOME"}"
   coproc MOLLY_CO {
@@ -251,6 +257,17 @@ molly_pensar() {
   local pedido="$1" resp="" json
   if molly_sessao_ativa; then
     resp="$(molly_sessao_perguntar "$(molly_turno "$pedido")")" || { molly_sessao_fechar; resp=""; }
+  fi
+  if [[ -z "${resp// /}" && "$(molly_cerebro)" == compat ]]; then  # cérebro alternativo (OmniRoute etc.)
+    if ! compat_online; then
+      tem omniroute && [[ "$(cfg_get cerebro_url)" == *localhost:20128* ]] && { mpt_omniroute_iniciar >/dev/null 2>&1; sleep 3; }
+    fi
+    resp="$(compat_perguntar "$(molly_instrucoes)" "Conversa recente:
+$(tail -n 12 "$MOLLY_HIST" 2>/dev/null)
+
+$(molly_turno "$pedido")" 2>>"$MOLLY_DIR/erro.log")"
+    # se o alternativo falhar e o Claude existir, usa o Claude
+    [[ -z "${resp// /}" ]] && printf '%s\n' "(cérebro alternativo falhou; usando o Claude)" >> "$MOLLY_DIR/erro.log"
   fi
   if [[ -z "${resp// /}" ]]; then  # sem sessão: pergunta avulsa (mais lenta)
     resp="$(MPT_BUSCA=1 MPT_MODELO="$(molly_modelo)" claude_pergunta_bruta "$(molly_instrucoes)

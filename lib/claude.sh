@@ -80,3 +80,26 @@ claude_pergunta_bruta() {
   local msgs; msgs=$(jq -n --arg t "$1" '[{role:"user", content:$t}]')
   claude_chamar "$msgs"
 }
+
+# ---------- cérebro alternativo: qualquer API compatível com OpenAI (ex.: OmniRoute) ----------
+# cfg: cerebro_url (ex.: http://localhost:20128/v1), cerebro_modelo (ex.: auto), cerebro_chave
+compat_perguntar() {  # compat_perguntar "instruções do sistema" "mensagem"  -> imprime a resposta
+  local url modelo chave corpo resp
+  url="$(cfg_get cerebro_url 2>/dev/null)"; modelo="$(cfg_get cerebro_modelo 2>/dev/null)"; chave="$(cfg_get cerebro_chave 2>/dev/null)"
+  [[ -z "$url" ]] && { erro "Cérebro alternativo não configurado."; return 1; }
+  precisa jq || return 1; precisa curl || return 1
+  corpo=$(jq -n --arg m "${modelo:-auto}" --arg s "$1" --arg u "$2" \
+    '{model:$m, temperature:0.6, messages:[{role:"system",content:$s},{role:"user",content:$u}]}') || return 1
+  resp=$(curl -sS --connect-timeout 5 --max-time 90 "${url%/}/chat/completions" \
+    -H @<(printf 'Authorization: Bearer %s\n' "${chave:-sem-chave}") \
+    -H "content-type: application/json" --data-binary @- <<<"$corpo") || return 1
+  if jq -e '.error' <<<"$resp" >/dev/null 2>&1; then
+    erro "$(jq -r '.error.message // .error' <<<"$resp")"; return 1
+  fi
+  jq -r '.choices[0].message.content // empty' <<<"$resp"
+}
+
+compat_online() {  # o servidor do cérebro alternativo está de pé?
+  local url; url="$(cfg_get cerebro_url 2>/dev/null)"; [[ -n "$url" ]] || return 1
+  curl -s -o /dev/null --connect-timeout 2 --max-time 4 "${url%/}/models"
+}

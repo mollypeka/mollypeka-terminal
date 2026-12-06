@@ -1,5 +1,12 @@
 # Novidades do MollyPeka Terminal
 
+## 0.6.1
+- mpt molly microfone: testa o microfone e mostra como resolver (permissão, app Google, bateria)
+- Modo sempre ligada mostra "ouvindo..." e o que ela ouviu, e avisa quando o microfone não pega nada
+- Cérebro alternativo: mpt molly cerebro omniroute <chave> usa IAs gratuitas pelo OmniRoute; se falhar, volta para o Claude
+- mpt omniroute instalar | iniciar | painel | parar
+- mpt molly cerebro url <url> <modelo> [chave]: qualquer API compatível com OpenAI
+
 ## 0.6.0
 - Molly sempre ligada: mpt molly sempre. Ela escuta o tempo todo e responde quando você chama "Molly, ..."; "Molly, pode descansar" desliga
 - Muito mais rápida: o Claude fica aberto durante a conversa (não reinicia a cada pergunta), usa o modelo rápido (Haiku) e manda só o necessário

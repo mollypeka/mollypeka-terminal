@@ -25,3 +25,4 @@ idioma|language,lang,idioma
 claude|claude-code
 molly|assistant,asistente
 cuidar|care,maintain,maintenance,cuidar,mantener
+omniroute|router
